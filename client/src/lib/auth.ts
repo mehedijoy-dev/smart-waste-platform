@@ -15,6 +15,12 @@ const db = client.db("smartwaste");
 export const auth = betterAuth({
   database: mongodbAdapter(db),
   emailAndPassword: { enabled: true, minPasswordLength: 6 },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    },
+  },
   user: {
     additionalFields: {
       role: { type: "string", defaultValue: "customer", input: false },

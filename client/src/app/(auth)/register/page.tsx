@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 import { registerSchema, type RegisterValues } from "@/lib/validations";
-
+import GoogleButton from "@/components/GoogleButton";
 export default function RegisterPage() {
   const router = useRouter();
   const {
@@ -106,7 +106,8 @@ export default function RegisterPage() {
           )}
         </button>
       </form>
-
+      <div className="divider text-sm">OR</div>
+      <GoogleButton />
       <p className="mt-4 text-center text-sm">
         Already have an account?{" "}
         <Link href="/login" className="link link-primary">
