@@ -1,3 +1,4 @@
+import { Toaster } from "react-hot-toast";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Sora } from "next/font/google";
 import "./globals.css";
@@ -26,6 +27,7 @@ export default function RootLayout({
     >
       <body className="bg-base-200 font-sans text-base-content antialiased">
         {children}
+        <Toaster position="top-right" />
       </body>
     </html>
   );
