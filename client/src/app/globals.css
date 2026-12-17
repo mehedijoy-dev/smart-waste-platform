@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "ecocollect";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f5f8ff;
+  --color-base-300: #e2e8f5;
+  --color-base-content: #0f1b3d;
+
+  --color-primary: #1d4ed8;
+  --color-primary-content: #ffffff;
+  --color-secondary: #0f2557;
+  --color-secondary-content: #ffffff;
+  --color-accent: #facc15;
+  --color-accent-content: #0f1b3d;
+  --color-neutral: #0f2557;
+  --color-neutral-content: #ffffff;
+
+  --color-info: #0369a1;
+  --color-info-content: #ffffff;
+  --color-success: #15803d;
+  --color-success-content: #ffffff;
+  --color-warning: #f59e0b;
+  --color-warning-content: #1c1400;
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta);
+  --font-heading: var(--font-sora);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-sora), sans-serif;
+  }
+}
