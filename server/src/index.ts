@@ -1,3 +1,4 @@
+import { connectDB } from "./config/db.js";
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
@@ -12,6 +13,13 @@ app.get("/api/health", (_req, res) => {
   res.json({ success: true, message: "Server is running" });
 });
 
-app.listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
-});
+connectDB()
+  .then(() => {
+    app.listen(port, () => {
+      console.log(`Server running on http://localhost:${port}`);
+    });
+  })
+  .catch((error) => {
+    console.error("Database connection failed:", error.message);
+    process.exit(1);
+  });
