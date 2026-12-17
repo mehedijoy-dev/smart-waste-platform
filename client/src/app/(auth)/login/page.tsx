@@ -23,7 +23,7 @@ export default function LoginPage() {
       return;
     }
     toast.success("Logged in successfully");
-    router.push("/dashboard");
+    router.push("/auth-redirect");
   }
 
   return (

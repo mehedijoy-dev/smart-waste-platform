@@ -11,7 +11,7 @@ export default function GoogleButton() {
     setLoading(true);
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/dashboard",
+      callbackURL: "/auth-redirect",
     });
     if (error) {
       toast.error(error.message || "Google login failed");

@@ -28,7 +28,7 @@ export default function RegisterPage() {
       return;
     }
     toast.success("Account created successfully");
-    router.push("/dashboard");
+    router.push("/auth-redirect");
   }
 
   return (
