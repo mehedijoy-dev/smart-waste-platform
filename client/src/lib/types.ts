@@ -15,3 +15,11 @@ export interface Pagination {
   total: number;
   totalPages: number;
 }
+export interface Area {
+  _id: string;
+  name: string;
+  city: string;
+  description: string;
+  isActive: boolean;
+  createdAt: string;
+}

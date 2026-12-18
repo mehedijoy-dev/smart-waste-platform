@@ -39,3 +39,15 @@ export const categoryFormSchema = z.object({
 });
 
 export type CategoryFormValues = z.infer<typeof categoryFormSchema>;
+export const areaFormSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Area name must be at least 2 characters")
+    .max(80),
+  city: z.string().trim().min(2, "City or district is required").max(80),
+  description: z.string().trim().min(5, "Add a short description").max(300),
+  isActive: z.boolean(),
+});
+
+export type AreaFormValues = z.infer<typeof areaFormSchema>;
