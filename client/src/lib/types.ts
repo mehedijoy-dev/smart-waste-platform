@@ -48,3 +48,50 @@ export interface RecentRequest {
   paymentStatus: string;
   createdAt: string;
 }
+export interface RequestSummary {
+  _id: string;
+  requestNumber: string;
+  status: string;
+  paymentStatus: string;
+  estimatedFee: number;
+  finalFee?: number;
+  items: { categoryName: string }[];
+  preferredDate: string;
+  createdAt: string;
+}
+
+export interface RequestItem {
+  categoryName: string;
+  pricePerKg: number;
+  estimatedWeight: number;
+  actualWeight?: number;
+  recyclableWeight?: number;
+  nonRecyclableWeight?: number;
+  description?: string;
+  image?: string;
+  processingStatus?: string;
+  processingNotes?: string;
+}
+
+export interface RequestDetails {
+  _id: string;
+  requestNumber: string;
+  items: RequestItem[];
+  address: string;
+  area?: { name: string; city: string } | null;
+  preferredDate: string;
+  preferredTimeSlot: string;
+  instructions?: string;
+  operator?: { name: string; phone?: string; email?: string } | null;
+  scheduledDate?: string;
+  scheduledTimeSlot?: string;
+  collectionDate?: string;
+  collectionProof?: string;
+  collectionNotes?: string;
+  estimatedFee: number;
+  finalFee?: number;
+  status: string;
+  paymentStatus: string;
+  rejectionReason?: string;
+  createdAt: string;
+}

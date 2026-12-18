@@ -3,3 +3,14 @@ export const TIME_SLOTS = [
   "12:00 PM - 03:00 PM",
   "03:00 PM - 06:00 PM",
 ] as const;
+export const REQUEST_STATUSES = [
+  "REQUESTED",
+  "APPROVED",
+  "REJECTED",
+  "SCHEDULED",
+  "COLLECTED",
+  "AWAITING_PAYMENT",
+  "PAID",
+  "COMPLETED",
+  "CANCELLED",
+] as const;
