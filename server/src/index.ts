@@ -2,7 +2,7 @@ import { connectDB } from "./config/db.js";
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
-
+import { meRouter } from "./routes/me.routes.js";
 const app = express();
 const port = process.env.PORT || 5000;
 
@@ -12,6 +12,8 @@ app.use(express.json());
 app.get("/api/health", (_req, res) => {
   res.json({ success: true, message: "Server is running" });
 });
+
+app.use("/api", meRouter);
 
 connectDB()
   .then(() => {
