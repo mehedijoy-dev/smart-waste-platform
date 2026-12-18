@@ -1,18 +1,37 @@
-import { connectDB } from "./config/db.js";
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
+import type { NextFunction, Request, Response } from "express";
+import { connectDB } from "./config/db.js";
+import {
+  adminCategoryRouter,
+  categoryRouter,
+} from "./routes/category.routes.js";
 import { meRouter } from "./routes/me.routes.js";
 import { uploadRouter } from "./routes/upload.routes.js";
+
 const app = express();
 const port = process.env.PORT || 5000;
 
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
-app.use("/api", meRouter);
-app.use("/api", uploadRouter);
+
 app.get("/api/health", (_req, res) => {
   res.json({ success: true, message: "Server is running" });
+});
+
+app.use("/api", meRouter);
+app.use("/api", uploadRouter);
+app.use("/api/categories", categoryRouter);
+app.use("/api/admin/categories", adminCategoryRouter);
+
+app.use("/api", (_req, res) => {
+  res.status(404).json({ success: false, message: "Route not found" });
+});
+
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  console.error(err);
+  res.status(500).json({ success: false, message: "Internal server error" });
 });
 
 connectDB()
