@@ -9,7 +9,7 @@ import {
 } from "./routes/category.routes.js";
 import { meRouter } from "./routes/me.routes.js";
 import { uploadRouter } from "./routes/upload.routes.js";
-
+import { adminAreaRouter, areaRouter } from "./routes/area.routes.js";
 const app = express();
 const port = process.env.PORT || 5000;
 
@@ -24,7 +24,10 @@ app.use("/api", meRouter);
 app.use("/api", uploadRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/admin/categories", adminCategoryRouter);
-
+app.use("/api/categories", categoryRouter);
+app.use("/api/admin/categories", adminCategoryRouter);
+app.use("/api/areas", areaRouter);
+app.use("/api/admin/areas", adminAreaRouter);
 app.use("/api", (_req, res) => {
   res.status(404).json({ success: false, message: "Route not found" });
 });
