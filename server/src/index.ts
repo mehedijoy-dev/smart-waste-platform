@@ -11,6 +11,7 @@ import { meRouter } from "./routes/me.routes.js";
 import { uploadRouter } from "./routes/upload.routes.js";
 import { adminAreaRouter, areaRouter } from "./routes/area.routes.js";
 import { adminOperatorRouter } from "./routes/operator.routes.js";
+import { customerRequestRouter } from "./routes/request.routes.js";
 const app = express();
 const port = process.env.PORT || 5000;
 
@@ -31,6 +32,8 @@ app.use("/api/areas", areaRouter);
 app.use("/api/admin/areas", adminAreaRouter);
 app.use("/api/admin/areas", adminAreaRouter);
 app.use("/api/admin/operators", adminOperatorRouter);
+app.use("/api/admin/operators", adminOperatorRouter);
+app.use("/api/requests", customerRequestRouter);
 app.use("/api", (_req, res) => {
   res.status(404).json({ success: false, message: "Route not found" });
 });
