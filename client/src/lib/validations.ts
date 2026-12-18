@@ -51,3 +51,28 @@ export const areaFormSchema = z.object({
 });
 
 export type AreaFormValues = z.infer<typeof areaFormSchema>;
+const phonePattern = /^(\+?88)?01[3-9]\d{8}$/;
+
+export const operatorCreateSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+  email: z.email("Enter a valid email address"),
+  phone: z
+    .string()
+    .regex(phonePattern, "Enter a valid Bangladeshi phone number"),
+  password: z
+    .string()
+    .min(6, "Temporary password must be at least 6 characters"),
+  isActive: z.boolean(),
+});
+
+export const operatorEditSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+  email: z.string(),
+  phone: z
+    .string()
+    .regex(phonePattern, "Enter a valid Bangladeshi phone number"),
+  password: z.string(),
+  isActive: z.boolean(),
+});
+
+export type OperatorFormValues = z.infer<typeof operatorCreateSchema>;

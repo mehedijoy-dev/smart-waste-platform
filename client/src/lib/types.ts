@@ -23,3 +23,28 @@ export interface Area {
   isActive: boolean;
   createdAt: string;
 }
+export interface OperatorStats {
+  total: number;
+  active: number;
+  completed: number;
+  collectedWeight: number;
+}
+
+export interface Operator {
+  _id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  isActive?: boolean;
+  createdAt: string;
+  stats?: OperatorStats;
+}
+
+export interface RecentRequest {
+  _id: string;
+  requestNumber: string;
+  customerName: string;
+  status: string;
+  paymentStatus: string;
+  createdAt: string;
+}
