@@ -14,3 +14,9 @@ export const REQUEST_STATUSES = [
   "COMPLETED",
   "CANCELLED",
 ] as const;
+export const PAYMENT_STATUSES = [
+  "UNPAID",
+  "PENDING",
+  "PAID",
+  "FAILED",
+] as const;

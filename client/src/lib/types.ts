@@ -6,6 +6,9 @@ export interface Category {
   pricePerKg: number;
   acceptedExamples: string[];
   isActive: boolean;
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
   createdAt: string;
 }
 
@@ -94,4 +97,14 @@ export interface RequestDetails {
   paymentStatus: string;
   rejectionReason?: string;
   createdAt: string;
+}
+export interface AdminRequestSummary extends RequestSummary {
+  customerName: string;
+  operatorName?: string;
+}
+
+export interface OperatorOption {
+  _id: string;
+  name: string;
+  phone?: string;
 }
