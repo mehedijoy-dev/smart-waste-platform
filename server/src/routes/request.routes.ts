@@ -268,13 +268,16 @@ customerRequestRouter.get("/:id", async (req, res) => {
 customerRequestRouter.patch("/:id/cancel", async (req, res) => {
   if (!isValidObjectId(req.params.id)) return res.status(404).json(notFound);
 
+  const filter: Record<string, unknown> = {
+    _id: req.params.id,
+    customerId: req.user!.id,
+    status: { $in: [...CANCELLABLE] },
+  };
+
   const request = await CollectionRequest.findOneAndUpdate(
-    {
-      _id: req.params.id,
-      customerId: req.user!.id,
-      status: { $in: [...CANCELLABLE] },
-    },
-    { new: true },
+    filter,
+    { $set: { status: "CANCELLED" } },
+    { returnDocument: "after" },
   );
 
   if (!request) {
