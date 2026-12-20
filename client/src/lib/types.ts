@@ -6,9 +6,6 @@ export interface Category {
   pricePerKg: number;
   acceptedExamples: string[];
   isActive: boolean;
-  customerName?: string;
-  customerEmail?: string;
-  customerPhone?: string;
   createdAt: string;
 }
 
@@ -18,6 +15,7 @@ export interface Pagination {
   total: number;
   totalPages: number;
 }
+
 export interface Area {
   _id: string;
   name: string;
@@ -26,6 +24,7 @@ export interface Area {
   isActive: boolean;
   createdAt: string;
 }
+
 export interface OperatorStats {
   total: number;
   active: number;
@@ -43,6 +42,12 @@ export interface Operator {
   stats?: OperatorStats;
 }
 
+export interface OperatorOption {
+  _id: string;
+  name: string;
+  phone?: string;
+}
+
 export interface RecentRequest {
   _id: string;
   requestNumber: string;
@@ -51,6 +56,7 @@ export interface RecentRequest {
   paymentStatus: string;
   createdAt: string;
 }
+
 export interface RequestSummary {
   _id: string;
   requestNumber: string;
@@ -63,7 +69,24 @@ export interface RequestSummary {
   createdAt: string;
 }
 
+export interface AdminRequestSummary extends RequestSummary {
+  customerName: string;
+  operatorName?: string;
+}
+
+export interface OperatorRequestSummary {
+  _id: string;
+  requestNumber: string;
+  customerName: string;
+  address: string;
+  status: string;
+  items: { categoryName: string; estimatedWeight: number }[];
+  preferredDate: string;
+  preferredTimeSlot: string;
+}
+
 export interface RequestItem {
+  _id: string;
   categoryName: string;
   pricePerKg: number;
   estimatedWeight: number;
@@ -96,15 +119,8 @@ export interface RequestDetails {
   status: string;
   paymentStatus: string;
   rejectionReason?: string;
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
   createdAt: string;
-}
-export interface AdminRequestSummary extends RequestSummary {
-  customerName: string;
-  operatorName?: string;
-}
-
-export interface OperatorOption {
-  _id: string;
-  name: string;
-  phone?: string;
 }
