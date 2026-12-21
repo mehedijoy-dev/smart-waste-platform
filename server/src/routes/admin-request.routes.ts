@@ -103,6 +103,7 @@ adminRequestRouter.get("/:id", async (req, res) => {
 
   const request = await CollectionRequest.findById(req.params.id)
     .populate("area", "name city")
+    .populate("items.recyclingCenter", "name")
     .lean();
   if (!request) return res.status(404).json(notFound);
 

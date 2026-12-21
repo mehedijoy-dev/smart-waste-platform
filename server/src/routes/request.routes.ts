@@ -251,6 +251,7 @@ customerRequestRouter.get("/:id", async (req, res) => {
     customerId: req.user!.id,
   })
     .populate("area", "name city")
+    .populate("items.recyclingCenter", "name")
     .lean();
   if (!request) return res.status(404).json(notFound);
 

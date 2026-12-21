@@ -156,6 +156,7 @@ operatorRequestRouter.get("/:id", async (req, res) => {
     operatorId: req.user!.id,
   })
     .populate("area", "name city")
+    .populate("items.recyclingCenter", "name")
     .lean();
   if (!request) return res.status(404).json(notFound);
   res.json({ success: true, data: request });
@@ -244,22 +245,18 @@ operatorRequestRouter.patch("/:id/collect", async (req, res) => {
     parsed.data.items.map((i) => [i.itemId, i.actualWeight]),
   );
   if (weights.size !== request.items.length) {
-    return res
-      .status(400)
-      .json({
-        success: false,
-        message: "Enter the actual weight for every waste category",
-      });
+    return res.status(400).json({
+      success: false,
+      message: "Enter the actual weight for every waste category",
+    });
   }
   for (const item of request.items) {
     const weight = weights.get(String(item._id));
     if (weight === undefined) {
-      return res
-        .status(400)
-        .json({
-          success: false,
-          message: "Enter the actual weight for every waste category",
-        });
+      return res.status(400).json({
+        success: false,
+        message: "Enter the actual weight for every waste category",
+      });
     }
     item.actualWeight = weight;
   }

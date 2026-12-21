@@ -3,21 +3,32 @@ import cors from "cors";
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
 import { connectDB } from "./config/db.js";
+import { adminRequestRouter } from "./routes/admin-request.routes.js";
+import { adminAreaRouter, areaRouter } from "./routes/area.routes.js";
 import {
   adminCategoryRouter,
   categoryRouter,
 } from "./routes/category.routes.js";
 import { meRouter } from "./routes/me.routes.js";
-import { uploadRouter } from "./routes/upload.routes.js";
-import { adminAreaRouter, areaRouter } from "./routes/area.routes.js";
-import { adminOperatorRouter } from "./routes/operator.routes.js";
-import { customerRequestRouter } from "./routes/request.routes.js";
-import { adminRequestRouter } from "./routes/admin-request.routes.js";
+import { operatorRecyclingRouter } from "./routes/operator-recycling.routes.js";
 import { operatorRequestRouter } from "./routes/operator-request.routes.js";
+import { adminOperatorRouter } from "./routes/operator.routes.js";
+import { paymentRouter, stripeWebhook } from "./routes/payment.routes.js";
+import { customerRequestRouter } from "./routes/request.routes.js";
+import { uploadRouter } from "./routes/upload.routes.js";
+
 const app = express();
 const port = process.env.PORT || 5000;
 
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+
+// Stripe needs the raw body to verify the webhook signature
+app.post(
+  "/api/payments/webhook",
+  express.raw({ type: "application/json" }),
+  stripeWebhook,
+);
+
 app.use(express.json());
 
 app.get("/api/health", (_req, res) => {
@@ -28,18 +39,15 @@ app.use("/api", meRouter);
 app.use("/api", uploadRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/admin/categories", adminCategoryRouter);
-app.use("/api/categories", categoryRouter);
-app.use("/api/admin/categories", adminCategoryRouter);
 app.use("/api/areas", areaRouter);
 app.use("/api/admin/areas", adminAreaRouter);
-app.use("/api/admin/areas", adminAreaRouter);
-app.use("/api/admin/operators", adminOperatorRouter);
 app.use("/api/admin/operators", adminOperatorRouter);
 app.use("/api/requests", customerRequestRouter);
-app.use("/api/requests", customerRequestRouter);
-app.use("/api/admin/requests", adminRequestRouter);
 app.use("/api/admin/requests", adminRequestRouter);
 app.use("/api/operator/requests", operatorRequestRouter);
+app.use("/api/operator/recycling", operatorRecyclingRouter);
+app.use("/api/payments", paymentRouter);
+
 app.use("/api", (_req, res) => {
   res.status(404).json({ success: false, message: "Route not found" });
 });
