@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { apiFetch } from "@/lib/api";
 import type { Operator } from "@/lib/types";
@@ -27,6 +27,7 @@ export default function OperatorFormModal({
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<OperatorFormValues>({
     resolver: zodResolver(isEdit ? operatorEditSchema : operatorCreateSchema),
@@ -88,6 +89,7 @@ export default function OperatorFormModal({
               <p className="mt-1 text-sm text-error">{errors.name.message}</p>
             )}
           </div>
+
           <div>
             <input
               {...register("email")}
@@ -100,6 +102,7 @@ export default function OperatorFormModal({
               <p className="mt-1 text-sm text-error">{errors.email.message}</p>
             )}
           </div>
+
           <div>
             <input
               {...register("phone")}
@@ -131,16 +134,29 @@ export default function OperatorFormModal({
           )}
 
           {isEdit && (
-            <label className="flex cursor-pointer items-center gap-3">
-              <input
-                type="checkbox"
-                {...register("isActive")}
-                className="toggle toggle-primary"
+            <div>
+              <label className="mb-1 block text-sm font-medium">
+                Account status
+              </label>
+              <Controller
+                name="isActive"
+                control={control}
+                render={({ field }) => (
+                  <select
+                    className="select w-full"
+                    value={String(field.value)}
+                    onChange={(e) => field.onChange(e.target.value === "true")}
+                  >
+                    <option value="true">
+                      Active (can log in and receive requests)
+                    </option>
+                    <option value="false">
+                      Inactive (blocked from logging in)
+                    </option>
+                  </select>
+                )}
               />
-              <span className="text-sm">
-                Active (can log in and receive requests)
-              </span>
-            </label>
+            </div>
           )}
 
           <div className="modal-action">

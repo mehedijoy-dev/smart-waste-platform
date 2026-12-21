@@ -20,7 +20,20 @@ import { uploadRouter } from "./routes/upload.routes.js";
 const app = express();
 const port = process.env.PORT || 5000;
 
+// one shared database connection, reused between requests (needed on Vercel)
+let dbPromise: Promise<void> | null = null;
+function ensureDb() {
+  dbPromise ??= connectDB().catch((error) => {
+    dbPromise = null;
+    throw error;
+  });
+  return dbPromise;
+}
+
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.use((_req, _res, next) => {
+  ensureDb().then(() => next(), next);
+});
 
 // Stripe needs the raw body to verify the webhook signature
 app.post(
@@ -57,13 +70,18 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ success: false, message: "Internal server error" });
 });
 
-connectDB()
-  .then(() => {
-    app.listen(port, () => {
-      console.log(`Server running on http://localhost:${port}`);
+// locally we start a listener, on Vercel the exported app is used
+if (!process.env.VERCEL) {
+  ensureDb()
+    .then(() => {
+      app.listen(port, () => {
+        console.log(`Server running on http://localhost:${port}`);
+      });
+    })
+    .catch((error) => {
+      console.error("Database connection failed:", error.message);
+      process.exit(1);
     });
-  })
-  .catch((error) => {
-    console.error("Database connection failed:", error.message);
-    process.exit(1);
-  });
+}
+
+export default app;

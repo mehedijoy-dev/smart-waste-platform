@@ -1,188 +1,129 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { apiFetch } from "@/lib/api";
-import type { Operator } from "@/lib/types";
-import {
-  operatorCreateSchema,
-  operatorEditSchema,
-  type OperatorFormValues,
-} from "@/lib/validations";
+import type { Operator, RecentRequest } from "@/lib/types";
 
 interface Props {
-  operator: Operator | null;
+  operatorId: string;
   onClose: () => void;
-  onSaved: () => void;
 }
 
-export default function OperatorFormModal({
-  operator,
-  onClose,
-  onSaved,
-}: Props) {
-  const isEdit = Boolean(operator);
+interface DetailsResponse {
+  data: Operator;
+  recentRequests: RecentRequest[];
+}
 
-  const {
-    register,
-    handleSubmit,
-    control,
-    formState: { errors, isSubmitting },
-  } = useForm<OperatorFormValues>({
-    resolver: zodResolver(isEdit ? operatorEditSchema : operatorCreateSchema),
-    defaultValues: {
-      name: operator?.name ?? "",
-      email: operator?.email ?? "",
-      phone: operator?.phone ?? "",
-      password: "",
-      isActive: operator?.isActive ?? true,
-    },
-  });
+export default function OperatorDetailsModal({ operatorId, onClose }: Props) {
+  const [details, setDetails] = useState<DetailsResponse | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  async function onSubmit(values: OperatorFormValues) {
-    try {
-      if (isEdit) {
-        await apiFetch(`/api/admin/operators/${operator!._id}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            name: values.name,
-            phone: values.phone,
-            isActive: values.isActive,
-          }),
-        });
-      } else {
-        await apiFetch("/api/admin/operators", {
-          method: "POST",
-          body: JSON.stringify({
-            name: values.name,
-            email: values.email,
-            phone: values.phone,
-            password: values.password,
-          }),
-        });
-      }
-      toast.success(isEdit ? "Operator updated" : "Operator account created");
-      onSaved();
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Something went wrong",
-      );
-    }
-  }
+  useEffect(() => {
+    let cancelled = false;
+    apiFetch<DetailsResponse>(`/api/admin/operators/${operatorId}`)
+      .then((res) => {
+        if (!cancelled) setDetails(res);
+      })
+      .catch((error) => {
+        toast.error(
+          error instanceof Error ? error.message : "Failed to load operator",
+        );
+        onClose();
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [operatorId, onClose]);
+
+  const operator = details?.data;
+  const stats = operator?.stats;
 
   return (
     <div className="modal modal-open">
-      <div className="modal-box max-w-lg">
-        <h3 className="text-lg font-bold">
-          {isEdit ? "Edit operator" : "Add operator"}
-        </h3>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-4 space-y-3">
-          <div>
-            <input
-              {...register("name")}
-              placeholder="Full name"
-              className="input w-full"
-            />
-            {errors.name && (
-              <p className="mt-1 text-sm text-error">{errors.name.message}</p>
-            )}
+      <div className="modal-box max-w-2xl">
+        {loading || !operator ? (
+          <div className="space-y-3">
+            <div className="skeleton h-8 w-1/2" />
+            <div className="skeleton h-24 w-full" />
+            <div className="skeleton h-32 w-full" />
           </div>
-
-          <div>
-            <input
-              {...register("email")}
-              type="email"
-              placeholder="Email address"
-              className="input w-full"
-              disabled={isEdit}
-            />
-            {errors.email && (
-              <p className="mt-1 text-sm text-error">{errors.email.message}</p>
-            )}
-          </div>
-
-          <div>
-            <input
-              {...register("phone")}
-              placeholder="Phone number (01XXXXXXXXX)"
-              className="input w-full"
-            />
-            {errors.phone && (
-              <p className="mt-1 text-sm text-error">{errors.phone.message}</p>
-            )}
-          </div>
-
-          {!isEdit && (
-            <div>
-              <input
-                {...register("password")}
-                placeholder="Temporary password"
-                className="input w-full"
-              />
-              <p className="mt-1 text-xs opacity-70">
-                Share this password with the operator. It is shown here so you
-                can copy it.
-              </p>
-              {errors.password && (
-                <p className="mt-1 text-sm text-error">
-                  {errors.password.message}
+        ) : (
+          <>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-xl font-bold">{operator.name}</h3>
+                <p className="text-sm opacity-70">{operator.email}</p>
+                <p className="text-sm opacity-70">
+                  {operator.phone || "No phone number"}
                 </p>
-              )}
+              </div>
+              <span
+                className={`badge ${operator.isActive === false ? "badge-outline" : "badge-success"}`}
+              >
+                {operator.isActive === false ? "Inactive" : "Active"}
+              </span>
             </div>
-          )}
 
-          {isEdit && (
-            <div>
-              <label className="mb-1 block text-sm font-medium">
-                Account status
-              </label>
-              <Controller
-                name="isActive"
-                control={control}
-                render={({ field }) => (
-                  <select
-                    className="select w-full"
-                    value={String(field.value)}
-                    onChange={(e) => field.onChange(e.target.value === "true")}
-                  >
-                    <option value="true">
-                      Active (can log in and receive requests)
-                    </option>
-                    <option value="false">
-                      Inactive (blocked from logging in)
-                    </option>
-                  </select>
-                )}
-              />
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                ["Assigned", stats?.total ?? 0],
+                ["In progress", stats?.active ?? 0],
+                ["Completed", stats?.completed ?? 0],
+                ["Collected (kg)", stats?.collectedWeight ?? 0],
+              ].map(([label, value]) => (
+                <div
+                  key={label}
+                  className="rounded-box bg-base-200 p-3 text-center"
+                >
+                  <div className="text-xl font-bold">{value}</div>
+                  <div className="text-xs opacity-70">{label}</div>
+                </div>
+              ))}
             </div>
-          )}
 
-          <div className="modal-action">
-            <button
-              type="button"
-              className="btn"
-              onClick={onClose}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <span className="loading loading-spinner loading-sm" />
-              ) : isEdit ? (
-                "Save changes"
-              ) : (
-                "Create operator"
-              )}
-            </button>
-          </div>
-        </form>
+            <h4 className="mt-5 font-semibold">Recent requests</h4>
+            {details!.recentRequests.length === 0 ? (
+              <p className="mt-2 text-sm opacity-70">
+                No requests assigned yet.
+              </p>
+            ) : (
+              <div className="mt-2 overflow-x-auto">
+                <table className="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Request</th>
+                      <th>Customer</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {details!.recentRequests.map((request) => (
+                      <tr key={request._id}>
+                        <td>{request.requestNumber}</td>
+                        <td>{request.customerName}</td>
+                        <td>
+                          <span className="badge badge-outline badge-sm">
+                            {request.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
+
+        <div className="modal-action">
+          <button className="btn" onClick={onClose}>
+            Close
+          </button>
+        </div>
       </div>
     </div>
   );

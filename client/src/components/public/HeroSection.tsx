@@ -39,9 +39,9 @@ function HeroIllustration() {
         fill="#fff"
         opacity="0.9"
       />
-      <Bin x="38" color="#1d4ed8" lid="#1e3a8a" />
-      <Bin x="186" color="#16a34a" lid="#166534" />
-      <Bin x="334" color="#f59e0b" lid="#b45309" />
+      <Bin x={38} color="#1d4ed8" lid="#1e3a8a" />
+      <Bin x={186} color="#16a34a" lid="#166534" />
+      <Bin x={334} color="#f59e0b" lid="#b45309" />
       <rect
         x="10"
         y="362"
