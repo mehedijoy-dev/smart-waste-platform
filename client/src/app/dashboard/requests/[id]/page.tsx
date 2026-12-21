@@ -9,7 +9,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import RequestDetailsView from "@/components/RequestDetailsView";
 import { PaymentBadge, StatusBadge } from "@/components/StatusBadge";
 import { apiFetch } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
 import type { RequestDetails } from "@/lib/types";
 
 const CANCELLABLE = ["REQUESTED", "APPROVED", "SCHEDULED"];
@@ -21,6 +21,7 @@ export default function RequestDetailsPage() {
   const [failed, setFailed] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [paying, setPaying] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -39,6 +40,36 @@ export default function RequestDetailsPage() {
     load();
   }, [load]);
 
+  // customer comes back from Stripe: the server asks Stripe if it was really paid
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const result = params.get("payment");
+    if (!result) return;
+    const sessionId = params.get("session_id");
+    window.history.replaceState(null, "", window.location.pathname);
+
+    if (result === "success" && sessionId) {
+      apiFetch<{ paid: boolean }>("/api/payments/confirm", {
+        method: "POST",
+        body: JSON.stringify({ sessionId }),
+      })
+        .then((res) => {
+          if (res.paid) toast.success("Payment completed successfully");
+          else
+            toast.error(
+              "Payment could not be verified yet. Please refresh in a moment.",
+            );
+        })
+        .catch((e) =>
+          toast.error(e instanceof Error ? e.message : "Verification failed"),
+        )
+        .finally(load);
+    } else if (result === "cancelled") {
+      toast("Payment was cancelled. You can try again.");
+      load();
+    }
+  }, [load]);
+
   async function handleCancel() {
     setCancelling(true);
     try {
@@ -52,6 +83,22 @@ export default function RequestDetailsPage() {
       );
     } finally {
       setCancelling(false);
+    }
+  }
+
+  async function payNow() {
+    setPaying(true);
+    try {
+      const res = await apiFetch<{ url: string }>("/api/payments/init", {
+        method: "POST",
+        body: JSON.stringify({ requestId: id }),
+      });
+      window.location.href = res.url;
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not start the payment",
+      );
+      setPaying(false);
     }
   }
 
@@ -75,6 +122,9 @@ export default function RequestDetailsPage() {
       </div>
     );
   }
+
+  const canPay =
+    request.status === "AWAITING_PAYMENT" && request.paymentStatus !== "PAID";
 
   return (
     <div className="space-y-4">
@@ -102,6 +152,33 @@ export default function RequestDetailsPage() {
           )}
         </div>
       </div>
+
+      {canPay && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-box border border-primary/30 bg-primary/5 p-4">
+          <div>
+            <div className="font-semibold">
+              Your waste was collected. Final fee:{" "}
+              {formatMoney(request.finalFee)}
+            </div>
+            <div className="text-sm opacity-70">
+              {request.paymentStatus === "FAILED"
+                ? "Your last payment attempt failed. You can try again."
+                : "Pay now to complete your request."}
+            </div>
+          </div>
+          <button
+            className="btn btn-primary"
+            onClick={payNow}
+            disabled={paying}
+          >
+            {paying ? (
+              <span className="loading loading-spinner loading-sm" />
+            ) : (
+              "Pay now"
+            )}
+          </button>
+        </div>
+      )}
 
       <RequestDetailsView request={request} />
 

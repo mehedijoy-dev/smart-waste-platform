@@ -97,6 +97,7 @@ export interface RequestItem {
   image?: string;
   processingStatus?: string;
   processingNotes?: string;
+  recyclingCenter?: { name: string } | null;
 }
 
 export interface RequestDetails {
@@ -123,4 +124,29 @@ export interface RequestDetails {
   customerEmail?: string;
   customerPhone?: string;
   createdAt: string;
+}
+export interface RecyclingCenterOption {
+  _id: string;
+  name: string;
+  address: string;
+}
+
+export interface RecyclingItem {
+  _id: string;
+  categoryName: string;
+  actualWeight?: number;
+  recyclableWeight?: number;
+  nonRecyclableWeight?: number;
+  recyclingCenter?: string;
+  processingNotes?: string;
+  processingStatus?: string;
+}
+
+export interface RecyclingRequest {
+  _id: string;
+  requestNumber: string;
+  customerName: string;
+  status: string;
+  items: RecyclingItem[];
+  updatedAt: string;
 }

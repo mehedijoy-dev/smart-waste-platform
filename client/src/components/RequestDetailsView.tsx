@@ -221,16 +221,25 @@ export default function RequestDetailsView({
                   <th>Collected</th>
                   <th>Recyclable</th>
                   <th>Non-recyclable</th>
+                  <th>Center</th>
                   <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {request.items.map((item, i) => (
                   <tr key={i}>
-                    <td>{item.categoryName}</td>
+                    <td>
+                      {item.categoryName}
+                      {item.processingNotes && (
+                        <span className="block text-xs opacity-60">
+                          {item.processingNotes}
+                        </span>
+                      )}
+                    </td>
                     <td>{item.actualWeight ?? "-"} kg</td>
                     <td>{item.recyclableWeight ?? "-"} kg</td>
                     <td>{item.nonRecyclableWeight ?? "-"} kg</td>
+                    <td>{item.recyclingCenter?.name ?? "-"}</td>
                     <td>
                       <span className="badge badge-outline">
                         {item.processingStatus ?? "PENDING"}
