@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { apiFetch } from "@/lib/api";
 import type { UserProfile } from "@/lib/types";
 
-export default function DashboardProfilePage() {
+export default function OperatorProfilePage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -15,7 +15,7 @@ export default function DashboardProfilePage() {
 
   useEffect(() => {
     let active = true;
-    apiFetch<{ success?: boolean; user?: UserProfile }>("/me")
+    apiFetch<{ success?: boolean; user?: UserProfile }>("/api/me")
       .then((res) => {
         const u = res?.user ?? (res as unknown as UserProfile);
         if (!active || !u) return;
@@ -44,7 +44,7 @@ export default function DashboardProfilePage() {
     setSaving(true);
     try {
       const res = await apiFetch<{ success?: boolean; user?: UserProfile }>(
-        "/me",
+        "/api/me",
         {
           method: "PATCH",
           body: JSON.stringify({ name, phone, address }),
@@ -74,9 +74,9 @@ export default function DashboardProfilePage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Profile</h1>
+        <h1 className="text-2xl font-bold">Operator Profile</h1>
         <p className="text-sm opacity-70">
-          Manage your customer account details and pickup address.
+          Manage your operator contact details and assigned base address.
         </p>
       </div>
 
@@ -98,7 +98,7 @@ export default function DashboardProfilePage() {
           <label className="label text-sm font-medium">Role</label>
           <input
             type="text"
-            value={profile?.role ?? "customer"}
+            value={profile?.role ?? "operator"}
             disabled
             className="input input-bordered w-full bg-base-200"
           />
@@ -127,12 +127,12 @@ export default function DashboardProfilePage() {
         </div>
 
         <div>
-          <label className="label text-sm font-medium">Pickup Address</label>
+          <label className="label text-sm font-medium">Base Address</label>
           <textarea
             rows={3}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            placeholder="House, road, area..."
+            placeholder="Depot, road, area..."
             className="textarea textarea-bordered w-full"
           />
         </div>
