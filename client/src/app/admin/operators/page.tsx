@@ -44,19 +44,21 @@ export default function AdminOperatorsPage() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const load = useCallback(async () => {
+  const fetchOperators = useCallback(async () => {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: "8",
+      sort,
+    });
+    if (search) params.set("search", search);
+    if (status) params.set("status", status);
+    return apiFetch<ListResponse>(`/api/admin/operators?${params}`);
+  }, [page, search, status, sort]);
+
+  const reload = useCallback(async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: "8",
-        sort,
-      });
-      if (search) params.set("search", search);
-      if (status) params.set("status", status);
-      const res = await apiFetch<ListResponse>(
-        `/api/admin/operators?${params}`,
-      );
+      const res = await fetchOperators();
       setOperators(res.data);
       setPagination(res.pagination);
     } catch (error) {
@@ -66,11 +68,29 @@ export default function AdminOperatorsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, status, sort]);
+  }, [fetchOperators]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    fetchOperators()
+      .then((res) => {
+        if (!active) return;
+        setOperators(res.data);
+        setPagination(res.pagination);
+      })
+      .catch((error) => {
+        if (!active) return;
+        toast.error(
+          error instanceof Error ? error.message : "Failed to load operators",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchOperators]);
 
   async function handleDelete() {
     if (!toDelete) return;
@@ -78,14 +98,12 @@ export default function AdminOperatorsPage() {
     try {
       const res = await apiFetch<{ message: string }>(
         `/api/admin/operators/${toDelete._id}`,
-        {
-          method: "DELETE",
-        },
+        { method: "DELETE" },
       );
       toast.success(res.message);
       setToDelete(null);
       if (operators.length === 1 && page > 1) setPage(page - 1);
-      else load();
+      else await reload();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Delete failed");
     } finally {
@@ -252,7 +270,7 @@ export default function AdminOperatorsPage() {
           onClose={() => setModal({ open: false, operator: null })}
           onSaved={() => {
             setModal({ open: false, operator: null });
-            load();
+            void reload();
           }}
         />
       )}

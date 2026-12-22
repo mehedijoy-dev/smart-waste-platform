@@ -1,7 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { Category } from "@/lib/types";
 import { useCategories } from "@/lib/use-categories";
 import RequestPickupButton from "./RequestPickupButton";
@@ -9,17 +9,17 @@ import RequestPickupButton from "./RequestPickupButton";
 export default function CategoryExplorer() {
   const { categories, loading, error } = useCategories();
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<Category | null>(null);
-  const handled = useRef(false);
+  const [manualSelected, setManualSelected] = useState<Category | null>(null);
+  const [dismissedQueryOpen, setDismissedQueryOpen] = useState(false);
 
-  // /waste-categories?open=<id> opens that category details directly
-  useEffect(() => {
-    if (handled.current || categories.length === 0) return;
-    handled.current = true;
+  const queryOpenCategory = useMemo(() => {
+    if (dismissedQueryOpen || typeof window === "undefined") return null;
     const id = new URLSearchParams(window.location.search).get("open");
-    const match = categories.find((c) => c._id === id);
-    if (match) setSelected(match);
-  }, [categories]);
+    if (!id) return null;
+    return categories.find((c) => c._id === id) ?? null;
+  }, [categories, dismissedQueryOpen]);
+
+  const selected = manualSelected ?? queryOpenCategory;
 
   const filtered = categories.filter((c) =>
     c.name.toLowerCase().includes(search.trim().toLowerCase()),
@@ -85,7 +85,7 @@ export default function CategoryExplorer() {
                 <div className="mt-auto flex gap-2 pt-5">
                   <button
                     className="btn btn-outline btn-sm flex-1"
-                    onClick={() => setSelected(category)}
+                    onClick={() => setManualSelected(category)}
                   >
                     View details
                   </button>
@@ -123,7 +123,13 @@ export default function CategoryExplorer() {
                 ))}
               </ul>
               <div className="modal-action">
-                <button className="btn" onClick={() => setSelected(null)}>
+                <button
+                  className="btn"
+                  onClick={() => {
+                    setManualSelected(null);
+                    setDismissedQueryOpen(true);
+                  }}
+                >
                   Close
                 </button>
                 <RequestPickupButton className="btn btn-primary">

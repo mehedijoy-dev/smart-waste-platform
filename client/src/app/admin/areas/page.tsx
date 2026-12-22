@@ -39,17 +39,21 @@ export default function AdminAreasPage() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const load = useCallback(async () => {
+  const fetchAreas = useCallback(async () => {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: "8",
+      sort,
+    });
+    if (search) params.set("search", search);
+    if (status) params.set("status", status);
+    return apiFetch<ListResponse>(`/api/admin/areas?${params}`);
+  }, [page, search, status, sort]);
+
+  const reload = useCallback(async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: "8",
-        sort,
-      });
-      if (search) params.set("search", search);
-      if (status) params.set("status", status);
-      const res = await apiFetch<ListResponse>(`/api/admin/areas?${params}`);
+      const res = await fetchAreas();
       setAreas(res.data);
       setPagination(res.pagination);
     } catch (error) {
@@ -59,11 +63,29 @@ export default function AdminAreasPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, status, sort]);
+  }, [fetchAreas]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    fetchAreas()
+      .then((res) => {
+        if (!active) return;
+        setAreas(res.data);
+        setPagination(res.pagination);
+      })
+      .catch((error) => {
+        if (!active) return;
+        toast.error(
+          error instanceof Error ? error.message : "Failed to load areas",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchAreas]);
 
   async function handleDelete() {
     if (!toDelete) return;
@@ -71,14 +93,12 @@ export default function AdminAreasPage() {
     try {
       const res = await apiFetch<{ message: string }>(
         `/api/admin/areas/${toDelete._id}`,
-        {
-          method: "DELETE",
-        },
+        { method: "DELETE" },
       );
       toast.success(res.message);
       setToDelete(null);
       if (areas.length === 1 && page > 1) setPage(page - 1);
-      else load();
+      else await reload();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Delete failed");
     } finally {
@@ -234,7 +254,7 @@ export default function AdminAreasPage() {
           onClose={() => setModal({ open: false, area: null })}
           onSaved={() => {
             setModal({ open: false, area: null });
-            load();
+            void reload();
           }}
         />
       )}

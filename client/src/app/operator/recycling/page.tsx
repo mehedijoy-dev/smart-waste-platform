@@ -28,19 +28,31 @@ export default function OperatorRecyclingPage() {
   const [completing, setCompleting] = useState(false);
 
   useEffect(() => {
+    let active = true;
     apiFetch<{ data: RecyclingCenterOption[] }>(
       "/api/operator/recycling/centers",
     )
-      .then((res) => setCenters(res.data))
-      .catch(() => setCenters([]));
+      .then((res) => {
+        if (active) setCenters(res.data);
+      })
+      .catch(() => {
+        if (active) setCenters([]);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const load = useCallback(async () => {
+  const fetchRecycling = useCallback(async () => {
+    return apiFetch<ListResponse>(
+      `/api/operator/recycling?status=${view}&page=${page}&limit=5`,
+    );
+  }, [view, page]);
+
+  const reload = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await apiFetch<ListResponse>(
-        `/api/operator/recycling?status=${view}&page=${page}&limit=5`,
-      );
+      const res = await fetchRecycling();
       setRequests(res.data);
       setPagination(res.pagination);
     } catch (error) {
@@ -50,11 +62,29 @@ export default function OperatorRecyclingPage() {
     } finally {
       setLoading(false);
     }
-  }, [view, page]);
+  }, [fetchRecycling]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    fetchRecycling()
+      .then((res) => {
+        if (!active) return;
+        setRequests(res.data);
+        setPagination(res.pagination);
+      })
+      .catch((error) => {
+        if (!active) return;
+        toast.error(
+          error instanceof Error ? error.message : "Failed to load requests",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchRecycling]);
 
   async function complete() {
     if (!toComplete) return;
@@ -65,7 +95,7 @@ export default function OperatorRecyclingPage() {
       });
       toast.success("Request marked as completed");
       setToComplete(null);
-      await load();
+      await reload();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not complete request",
@@ -133,7 +163,7 @@ export default function OperatorRecyclingPage() {
                   item={item}
                   centers={centers}
                   disabled={request.status === "COMPLETED"}
-                  onSaved={load}
+                  onSaved={reload}
                 />
               ))}
 

@@ -54,27 +54,34 @@ export default function PaymentsPage() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams({ page: String(page), limit: "8" });
-      if (search) params.set("search", search);
-      if (status) params.set("status", status);
-      const res = await apiFetch<ListResponse>(`/api/payments?${params}`);
-      setPayments(res.data);
-      setPagination(res.pagination);
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to load payments",
-      );
-    } finally {
-      setLoading(false);
-    }
+  const fetchPayments = useCallback(async () => {
+    const params = new URLSearchParams({ page: String(page), limit: "8" });
+    if (search) params.set("search", search);
+    if (status) params.set("status", status);
+    return apiFetch<ListResponse>(`/api/payments?${params}`);
   }, [page, search, status]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    fetchPayments()
+      .then((res) => {
+        if (!active) return;
+        setPayments(res.data);
+        setPagination(res.pagination);
+      })
+      .catch((error) => {
+        if (!active) return;
+        toast.error(
+          error instanceof Error ? error.message : "Failed to load payments",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchPayments]);
 
   return (
     <div className="space-y-4">

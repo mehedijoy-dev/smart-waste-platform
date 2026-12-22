@@ -38,31 +38,38 @@ export default function MyRequestsPage() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: "8",
-        sort,
-      });
-      if (search) params.set("search", search);
-      if (status) params.set("status", status);
-      const res = await apiFetch<ListResponse>(`/api/requests?${params}`);
-      setRequests(res.data);
-      setPagination(res.pagination);
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to load requests",
-      );
-    } finally {
-      setLoading(false);
-    }
+  const fetchRequests = useCallback(async () => {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: "8",
+      sort,
+    });
+    if (search) params.set("search", search);
+    if (status) params.set("status", status);
+    return apiFetch<ListResponse>(`/api/requests?${params}`);
   }, [page, search, status, sort]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    fetchRequests()
+      .then((res) => {
+        if (!active) return;
+        setRequests(res.data);
+        setPagination(res.pagination);
+      })
+      .catch((error) => {
+        if (!active) return;
+        toast.error(
+          error instanceof Error ? error.message : "Failed to load requests",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchRequests]);
 
   return (
     <div className="space-y-4">

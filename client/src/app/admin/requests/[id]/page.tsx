@@ -26,22 +26,41 @@ export default function AdminRequestDetailsPage() {
   );
   const [cancelling, setCancelling] = useState(false);
 
-  const load = useCallback(async () => {
+  const fetchRequest = useCallback(async () => {
+    return apiFetch<{ data: RequestDetails }>(`/api/admin/requests/${id}`);
+  }, [id]);
+
+  const reload = useCallback(async () => {
     try {
-      const res = await apiFetch<{ data: RequestDetails }>(
-        `/api/admin/requests/${id}`,
-      );
+      const res = await fetchRequest();
       setRequest(res.data);
+      setFailed(false);
     } catch {
       setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [fetchRequest]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    fetchRequest()
+      .then((res) => {
+        if (!active) return;
+        setRequest(res.data);
+        setFailed(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setFailed(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchRequest]);
 
   async function handleCancel() {
     setCancelling(true);
@@ -49,7 +68,7 @@ export default function AdminRequestDetailsPage() {
       await apiFetch(`/api/admin/requests/${id}/cancel`, { method: "PATCH" });
       toast.success("Request cancelled");
       setAction(null);
-      await load();
+      await reload();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not cancel request",
@@ -61,7 +80,7 @@ export default function AdminRequestDetailsPage() {
 
   function done() {
     setAction(null);
-    load();
+    void reload();
   }
 
   if (loading) {

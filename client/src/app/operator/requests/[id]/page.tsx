@@ -31,24 +31,47 @@ export default function OperatorRequestPage() {
   const [confirmCollect, setConfirmCollect] = useState(false);
   const [collecting, setCollecting] = useState(false);
 
-  const load = useCallback(async () => {
+  const fetchRequest = useCallback(async () => {
+    return apiFetch<{ data: RequestDetails }>(`/api/operator/requests/${id}`);
+  }, [id]);
+
+  const reload = useCallback(async () => {
     try {
-      const res = await apiFetch<{ data: RequestDetails }>(
-        `/api/operator/requests/${id}`,
-      );
+      const res = await fetchRequest();
       setRequest(res.data);
       setDate((res.data.scheduledDate ?? res.data.preferredDate).slice(0, 10));
       setSlot(res.data.scheduledTimeSlot ?? res.data.preferredTimeSlot);
+      setFailed(false);
     } catch {
       setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [fetchRequest]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    fetchRequest()
+      .then((res) => {
+        if (!active) return;
+        setRequest(res.data);
+        setDate(
+          (res.data.scheduledDate ?? res.data.preferredDate).slice(0, 10),
+        );
+        setSlot(res.data.scheduledTimeSlot ?? res.data.preferredTimeSlot);
+        setFailed(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setFailed(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchRequest]);
 
   async function saveSchedule() {
     if (!date || !slot) {
@@ -66,7 +89,7 @@ export default function OperatorRequestPage() {
         body: JSON.stringify({ date, timeSlot: slot }),
       });
       toast.success("Pickup schedule confirmed");
-      await load();
+      await reload();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not save schedule",
@@ -105,7 +128,7 @@ export default function OperatorRequestPage() {
       });
       toast.success("Collection recorded and final fee calculated");
       setConfirmCollect(false);
-      await load();
+      await reload();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not record collection",

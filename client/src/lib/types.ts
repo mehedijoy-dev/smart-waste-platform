@@ -150,3 +150,14 @@ export interface RecyclingRequest {
   items: RecyclingItem[];
   updatedAt: string;
 }
+export interface UserProfile {
+  _id?: string;
+  id?: string;
+  name?: string;
+  email?: string;
+  role?: string;
+  phone?: string;
+  address?: string;
+  areaId?: string | null;
+  image?: string | null;
+}

@@ -23,22 +23,41 @@ export default function RequestDetailsPage() {
   const [cancelling, setCancelling] = useState(false);
   const [paying, setPaying] = useState(false);
 
-  const load = useCallback(async () => {
+  const fetchRequest = useCallback(async () => {
+    return apiFetch<{ data: RequestDetails }>(`/api/requests/${id}`);
+  }, [id]);
+
+  const reload = useCallback(async () => {
     try {
-      const res = await apiFetch<{ data: RequestDetails }>(
-        `/api/requests/${id}`,
-      );
+      const res = await fetchRequest();
       setRequest(res.data);
+      setFailed(false);
     } catch {
       setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [fetchRequest]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    fetchRequest()
+      .then((res) => {
+        if (!active) return;
+        setRequest(res.data);
+        setFailed(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setFailed(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchRequest]);
 
   // customer comes back from Stripe: the server asks Stripe if it was really paid
   useEffect(() => {
@@ -63,12 +82,17 @@ export default function RequestDetailsPage() {
         .catch((e) =>
           toast.error(e instanceof Error ? e.message : "Verification failed"),
         )
-        .finally(load);
+        .finally(() => {
+          void reload();
+        });
     } else if (result === "cancelled") {
-      toast("Payment was cancelled. You can try again.");
-      load();
+      const timer = setTimeout(() => {
+        toast("Payment was cancelled. You can try again.");
+        void reload();
+      }, 0);
+      return () => clearTimeout(timer);
     }
-  }, [load]);
+  }, [reload]);
 
   async function handleCancel() {
     setCancelling(true);
@@ -76,7 +100,7 @@ export default function RequestDetailsPage() {
       await apiFetch(`/api/requests/${id}/cancel`, { method: "PATCH" });
       toast.success("Request cancelled");
       setConfirmCancel(false);
-      await load();
+      await reload();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not cancel request",

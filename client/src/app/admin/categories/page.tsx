@@ -42,19 +42,21 @@ export default function AdminCategoriesPage() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const load = useCallback(async () => {
+  const fetchCategories = useCallback(async () => {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: "8",
+      sort,
+    });
+    if (search) params.set("search", search);
+    if (status) params.set("status", status);
+    return apiFetch<ListResponse>(`/api/admin/categories?${params}`);
+  }, [page, search, status, sort]);
+
+  const reload = useCallback(async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: "8",
-        sort,
-      });
-      if (search) params.set("search", search);
-      if (status) params.set("status", status);
-      const res = await apiFetch<ListResponse>(
-        `/api/admin/categories?${params}`,
-      );
+      const res = await fetchCategories();
       setCategories(res.data);
       setPagination(res.pagination);
     } catch (error) {
@@ -64,11 +66,29 @@ export default function AdminCategoriesPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, status, sort]);
+  }, [fetchCategories]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    fetchCategories()
+      .then((res) => {
+        if (!active) return;
+        setCategories(res.data);
+        setPagination(res.pagination);
+      })
+      .catch((error) => {
+        if (!active) return;
+        toast.error(
+          error instanceof Error ? error.message : "Failed to load categories",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchCategories]);
 
   async function handleDelete() {
     if (!toDelete) return;
@@ -76,14 +96,12 @@ export default function AdminCategoriesPage() {
     try {
       const res = await apiFetch<{ message: string }>(
         `/api/admin/categories/${toDelete._id}`,
-        {
-          method: "DELETE",
-        },
+        { method: "DELETE" },
       );
       toast.success(res.message);
       setToDelete(null);
       if (categories.length === 1 && page > 1) setPage(page - 1);
-      else load();
+      else await reload();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Delete failed");
     } finally {
@@ -250,7 +268,7 @@ export default function AdminCategoriesPage() {
           onClose={() => setModal({ open: false, category: null })}
           onSaved={() => {
             setModal({ open: false, category: null });
-            load();
+            void reload();
           }}
         />
       )}
