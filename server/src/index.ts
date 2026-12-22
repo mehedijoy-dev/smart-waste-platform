@@ -16,8 +16,9 @@ import { adminOperatorRouter } from "./routes/operator.routes.js";
 import { paymentRouter, stripeWebhook } from "./routes/payment.routes.js";
 import { customerRequestRouter } from "./routes/request.routes.js";
 import { uploadRouter } from "./routes/upload.routes.js";
-
+import { aiRouter } from "./routes/ai.routes.js";
 const app = express();
+app.set("trust proxy", 1);
 const port = process.env.PORT || 5000;
 
 // one shared database connection, reused between requests (needed on Vercel)
@@ -60,6 +61,7 @@ app.use("/api/admin/requests", adminRequestRouter);
 app.use("/api/operator/requests", operatorRequestRouter);
 app.use("/api/operator/recycling", operatorRecyclingRouter);
 app.use("/api/payments", paymentRouter);
+app.use("/api/ai", aiRouter);
 
 app.use("/api", (_req, res) => {
   res.status(404).json({ success: false, message: "Route not found" });

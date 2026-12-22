@@ -1,3 +1,4 @@
+import ChatWidget from "@/components/ChatWidget";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { requireRole } from "@/lib/session";
 
@@ -19,6 +20,7 @@ export default async function CustomerLayout({
       }}
     >
       {children}
+      <ChatWidget />
     </DashboardShell>
   );
 }
