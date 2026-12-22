@@ -39,6 +39,7 @@ const NAV: Record<Role, NavItem[]> = {
     { href: "/admin/areas", label: "Areas", icon: MapPin },
     { href: "/admin/operators", label: "Operators", icon: Users },
     { href: "/admin/requests", label: "Requests", icon: ClipboardList },
+    { href: "/admin/profile", label: "Profile", icon: User },
   ],
   operator: [
     {
@@ -53,6 +54,7 @@ const NAV: Record<Role, NavItem[]> = {
       icon: ClipboardList,
     },
     { href: "/operator/recycling", label: "Recycling", icon: Recycle },
+    { href: "/operator/profile", label: "Profile", icon: User },
   ],
   customer: [
     {
@@ -70,6 +72,12 @@ const NAV: Record<Role, NavItem[]> = {
     { href: "/dashboard/payments", label: "Payments", icon: CreditCard },
     { href: "/dashboard/profile", label: "Profile", icon: User },
   ],
+};
+
+const PROFILE_HREF: Record<Role, string> = {
+  admin: "/admin/profile",
+  operator: "/operator/profile",
+  customer: "/dashboard/profile",
 };
 
 const ROLE_LABEL: Record<Role, string> = {
@@ -151,13 +159,11 @@ export default function DashboardShell({ role, user, children }: Props) {
                 <span className="block font-semibold">{user.name}</span>
                 <span className="block text-xs opacity-70">{user.email}</span>
               </li>
-              {role === "customer" && (
-                <li>
-                  <Link href="/dashboard/profile">
-                    <User size={16} /> Profile
-                  </Link>
-                </li>
-              )}
+              <li>
+                <Link href={PROFILE_HREF[role]}>
+                  <User size={16} /> Profile
+                </Link>
+              </li>
               <li>
                 <button onClick={logout}>
                   <LogOut size={16} /> Logout
