@@ -83,27 +83,22 @@ export async function getAuthMongoClient(
     globalForAuthMongo._authMongoConnectPromise = client
       .connect()
       .then(() => client!)
-      .catch(async () => {
+      .catch(async (err) => {
+        console.error("[auth-mongo] connect failed:", err);
         globalForAuthMongo._authMongoConnectPromise = undefined;
         globalForAuthMongo._authMongoClient = undefined;
         globalForAuthMongo._betterAuthInstance = undefined;
-        throw new Error("Failed to connect Better Auth MongoClient");
+        throw err;
       });
   }
 
   return globalForAuthMongo._authMongoConnectPromise;
 }
 
-export function getAuth(): AuthInstance {
-  if (!globalForAuthMongo._authMongoClient) {
-    globalForAuthMongo._authMongoClient = createClient();
-  }
+export async function getAuth(): Promise<AuthInstance> {
+  const client = await getAuthMongoClient(false);
   if (!globalForAuthMongo._betterAuthInstance) {
-    globalForAuthMongo._betterAuthInstance = createBetterAuth(
-      globalForAuthMongo._authMongoClient,
-    );
+    globalForAuthMongo._betterAuthInstance = createBetterAuth(client);
   }
   return globalForAuthMongo._betterAuthInstance;
 }
-
-export const auth = getAuth();
