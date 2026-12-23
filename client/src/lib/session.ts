@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "./auth";
+import { auth, getAuthMongoClient } from "./auth";
 
 export type Role = "customer" | "operator" | "admin";
 
@@ -10,8 +10,36 @@ export const dashboardPath: Record<Role, string> = {
   admin: "/admin/dashboard",
 };
 
+function isTopologyClosedError(err: unknown): boolean {
+  const msg =
+    err instanceof Error
+      ? `${err.message} ${String((err as { cause?: unknown }).cause ?? "")}`
+      : String(err ?? "");
+  return (
+    msg.includes("MongoTopologyClosedError") ||
+    msg.includes("Topology is closed") ||
+    msg.includes("Client must be connected")
+  );
+}
+
 export async function getSession() {
-  return auth.api.getSession({ headers: await headers() });
+  const reqHeaders = await headers();
+
+  try {
+    return await auth.api.getSession({ headers: reqHeaders });
+  } catch (err) {
+    if (isTopologyClosedError(err)) {
+      try {
+        await getAuthMongoClient(true);
+        return await auth.api.getSession({ headers: reqHeaders });
+      } catch (retryErr) {
+        console.error("getSession retry failed:", retryErr);
+        return null;
+      }
+    }
+    console.error("getSession failed:", err);
+    return null;
+  }
 }
 
 export async function requireRole(role: Role) {
