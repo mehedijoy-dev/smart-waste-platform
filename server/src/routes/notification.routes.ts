@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { isValidObjectId } from "mongoose";
 import { verifyToken } from "../middleware/auth.js";
 import { Notification } from "../models/Notification.js";
 
@@ -6,78 +7,96 @@ export const notificationRouter = Router();
 
 notificationRouter.use(verifyToken);
 
+function getUserId(req: Express.Request): string | undefined {
+  const authUser = (req as unknown as { user?: Record<string, unknown> }).user;
+  return (
+    (authUser?._id as string | undefined) ||
+    (authUser?.id as string | undefined) ||
+    (authUser?.userId as string | undefined)
+  );
+}
+
 // GET /api/notifications
 notificationRouter.get("/", async (req, res) => {
   try {
-    const userId = req.user?.id;
+    const userId = getUserId(req);
     if (!userId) {
-      return res
-        .status(401)
-        .json({ success: false, message: "Authentication required" });
+      return res.status(401).json({ success: false, message: "Unauthorized" });
     }
 
-    const notifications = await Notification.find({ userId })
-      .sort({ createdAt: -1 })
-      .limit(30)
-      .lean();
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+    const [notifications, unreadCount] = await Promise.all([
+      Notification.find({ userId }).sort({ createdAt: -1 }).limit(limit).lean(),
+      Notification.countDocuments({ userId, isRead: false }),
+    ]);
 
-    const unreadCount = await Notification.countDocuments({
-      userId,
-      read: false,
+    return res.json({
+      success: true,
+      data: notifications,
+      unreadCount,
     });
-
-    return res.json({ notifications, unreadCount });
-  } catch (error) {
-    console.error("GET /api/notifications error:", error);
-    return res.status(500).json({ message: "Failed to load notifications" });
+  } catch {
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to load notifications" });
   }
 });
 
 // PATCH /api/notifications/read-all
 notificationRouter.patch("/read-all", async (req, res) => {
   try {
-    const userId = req.user?.id;
+    const userId = getUserId(req);
     if (!userId) {
-      return res
-        .status(401)
-        .json({ success: false, message: "Authentication required" });
+      return res.status(401).json({ success: false, message: "Unauthorized" });
     }
 
     await Notification.updateMany(
-      { userId, read: false },
-      { $set: { read: true } },
+      { userId, isRead: false },
+      { $set: { isRead: true } },
     );
 
     return res.json({ success: true });
-  } catch (error) {
-    console.error("PATCH /api/notifications/read-all error:", error);
-    return res.status(500).json({ message: "Failed to mark all as read" });
+  } catch {
+    return res
+      .status(500)
+      .json({
+        success: false,
+        message: "Failed to mark notifications as read",
+      });
   }
 });
 
 // PATCH /api/notifications/:id/read
 notificationRouter.patch("/:id/read", async (req, res) => {
   try {
-    const userId = req.user?.id;
+    const userId = getUserId(req);
     if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const { id } = req.params;
+    if (!isValidObjectId(id)) {
       return res
-        .status(401)
-        .json({ success: false, message: "Authentication required" });
+        .status(400)
+        .json({ success: false, message: "Invalid notification id" });
     }
 
     const updated = await Notification.findOneAndUpdate(
-      { _id: req.params.id, userId },
-      { $set: { read: true } },
+      { _id: id, userId },
+      { $set: { isRead: true } },
       { new: true },
-    );
+    ).lean();
 
     if (!updated) {
-      return res.status(404).json({ message: "Notification not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Notification not found" });
     }
 
-    return res.json({ notification: updated });
-  } catch (error) {
-    console.error("PATCH /api/notifications/:id/read error:", error);
-    return res.status(500).json({ message: "Failed to update notification" });
+    return res.json({ success: true, data: updated });
+  } catch {
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to update notification" });
   }
 });

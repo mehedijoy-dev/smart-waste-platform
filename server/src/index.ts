@@ -11,6 +11,7 @@ import {
   categoryRouter,
 } from "./routes/category.routes.js";
 import { meRouter } from "./routes/me.routes.js";
+import { notificationRouter } from "./routes/notification.routes.js";
 import { operatorRecyclingRouter } from "./routes/operator-recycling.routes.js";
 import { operatorRequestRouter } from "./routes/operator-request.routes.js";
 import { adminOperatorRouter } from "./routes/operator.routes.js";
@@ -45,6 +46,7 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api", meRouter);
 app.use("/api", uploadRouter);
+app.use("/api/notifications", notificationRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/admin/categories", adminCategoryRouter);
 app.use("/api/areas", areaRouter);
