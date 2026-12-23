@@ -16,6 +16,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef } from "react";
+import { NotificationBell } from "@/components/NotificationBell";
 import { authClient } from "@/lib/auth-client";
 
 type Role = "customer" | "operator" | "admin";
@@ -134,42 +135,46 @@ export default function DashboardShell({ role, user, children }: Props) {
           </div>
           <div className="flex-1 px-2 font-semibold">{ROLE_LABEL[role]}</div>
 
-          <div className="dropdown dropdown-end">
-            <div
-              tabIndex={0}
-              role="button"
-              className="btn btn-ghost btn-circle avatar avatar-placeholder"
-            >
-              {user.image ? (
-                <div className="w-10 rounded-full">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={user.image} alt={user.name} />
-                </div>
-              ) : (
-                <div className="w-10 rounded-full bg-primary text-primary-content">
-                  <span>{user.name.charAt(0).toUpperCase()}</span>
-                </div>
-              )}
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+
+            <div className="dropdown dropdown-end">
+              <div
+                tabIndex={0}
+                role="button"
+                className="btn btn-ghost btn-circle avatar avatar-placeholder"
+              >
+                {user.image ? (
+                  <div className="w-10 rounded-full">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={user.image} alt={user.name} />
+                  </div>
+                ) : (
+                  <div className="w-10 rounded-full bg-primary text-primary-content">
+                    <span>{user.name.charAt(0).toUpperCase()}</span>
+                  </div>
+                )}
+              </div>
+              <ul
+                tabIndex={0}
+                className="menu dropdown-content z-40 mt-3 w-60 rounded-box bg-base-100 p-2 shadow"
+              >
+                <li className="px-3 py-2">
+                  <span className="block font-semibold">{user.name}</span>
+                  <span className="block text-xs opacity-70">{user.email}</span>
+                </li>
+                <li>
+                  <Link href={PROFILE_HREF[role]}>
+                    <User size={16} /> Profile
+                  </Link>
+                </li>
+                <li>
+                  <button onClick={logout}>
+                    <LogOut size={16} /> Logout
+                  </button>
+                </li>
+              </ul>
             </div>
-            <ul
-              tabIndex={0}
-              className="menu dropdown-content z-40 mt-3 w-60 rounded-box bg-base-100 p-2 shadow"
-            >
-              <li className="px-3 py-2">
-                <span className="block font-semibold">{user.name}</span>
-                <span className="block text-xs opacity-70">{user.email}</span>
-              </li>
-              <li>
-                <Link href={PROFILE_HREF[role]}>
-                  <User size={16} /> Profile
-                </Link>
-              </li>
-              <li>
-                <button onClick={logout}>
-                  <LogOut size={16} /> Logout
-                </button>
-              </li>
-            </ul>
           </div>
         </header>
 
