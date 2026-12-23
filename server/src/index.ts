@@ -37,6 +37,9 @@ app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use((_req, _res, next) => {
   ensureDb().then(() => next(), next);
 });
+
+// Stripe webhook needs the raw body before express.json() parses it
+app.use("/api/payments/webhook", express.raw({ type: "application/json" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
