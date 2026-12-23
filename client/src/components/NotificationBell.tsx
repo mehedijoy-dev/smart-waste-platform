@@ -15,7 +15,11 @@ interface NotificationItem {
   createdAt?: string;
 }
 
-const NOTIFICATIONS_BASE = "/api/notifications"; // NEXT_PUBLIC_API_URL-এ /api না থাকলে এটাই ঠিক; থাকলে "/notifications" করো
+const NOTIFICATIONS_BASE = "/api/notifications";
+
+function isItemUnread(item: NotificationItem): boolean {
+  return !(item.read ?? item.isRead ?? false);
+}
 
 export function NotificationBell() {
   const router = useRouter();
@@ -29,18 +33,34 @@ export function NotificationBell() {
   const loadNotifications = useCallback(async (showSpinner = false) => {
     if (showSpinner) setLoading(true);
     try {
-      const data = await apiFetch<{
-        notifications?: NotificationItem[];
-        unreadCount?: number;
-      }>(NOTIFICATIONS_BASE);
+      const raw = await apiFetch<
+        | {
+            notifications?: NotificationItem[];
+            unreadCount?: number;
+            data?: {
+              notifications?: NotificationItem[];
+              unreadCount?: number;
+            };
+          }
+        | NotificationItem[]
+      >(NOTIFICATIONS_BASE);
 
-      const list = data.notifications ?? [];
+      const payload = Array.isArray(raw)
+        ? { notifications: raw, unreadCount: undefined }
+        : (raw?.data ?? raw);
+
+      const list = Array.isArray(payload?.notifications)
+        ? payload.notifications
+        : [];
+
+      const computedUnread = list.filter(isItemUnread).length;
+      const count =
+        typeof payload?.unreadCount === "number"
+          ? payload.unreadCount
+          : computedUnread;
+
       setItems(list);
-      setUnreadCount(
-        typeof data.unreadCount === "number"
-          ? data.unreadCount
-          : list.filter((n) => !(n.read ?? n.isRead)).length,
-      );
+      setUnreadCount(count);
     } catch {
       // silent fail on header poll
     } finally {
@@ -68,8 +88,7 @@ export function NotificationBell() {
   }, []);
 
   async function handleMarkRead(item: NotificationItem) {
-    const isAlreadyRead = Boolean(item.read ?? item.isRead);
-    if (!isAlreadyRead) {
+    if (isItemUnread(item)) {
       try {
         await apiFetch(`${NOTIFICATIONS_BASE}/${item._id}/read`, {
           method: "PATCH",
@@ -100,8 +119,10 @@ export function NotificationBell() {
     }
   }
 
+  const badgeLabel = unreadCount > 99 ? "99+" : String(unreadCount);
+
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative inline-flex">
       <button
         type="button"
         onClick={() => {
@@ -109,13 +130,16 @@ export function NotificationBell() {
           setOpen(next);
           if (next) loadNotifications(items.length === 0);
         }}
-        aria-label="Notifications"
-        className="btn btn-ghost btn-circle relative border border-base-300 bg-base-100"
+        aria-label={`Notifications (${unreadCount} unread)`}
+        className="btn btn-ghost btn-circle relative border border-base-300 bg-base-100 overflow-visible"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="badge badge-primary badge-xs absolute -right-0.5 -top-0.5 min-w-5 px-1 text-[10px] font-semibold">
-            {unreadCount > 99 ? "99+" : unreadCount}
+          <span
+            data-testid="notification-badge"
+            className="pointer-events-none absolute -right-1 -top-1 z-10 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 text-[10px] font-bold leading-none text-error-content ring-2 ring-base-100"
+          >
+            {badgeLabel}
           </span>
         )}
       </button>
@@ -145,7 +169,7 @@ export function NotificationBell() {
               </div>
             ) : (
               items.map((item) => {
-                const unread = !(item.read ?? item.isRead);
+                const unread = isItemUnread(item);
                 return (
                   <button
                     key={item._id}
