@@ -22,6 +22,14 @@ const fxRate = () => Number(process.env.STRIPE_FX_RATE) || 1;
 // Stripe wants the smallest unit (poisha / cents)
 const toMinorUnits = (amount: number) => Math.round((amount / fxRate()) * 100);
 
+const MIN_MINOR_UNITS_BDT = Number(process.env.STRIPE_MIN_MINOR_UNITS) || 7000; // ~৳70 to clear Stripe's $0.50 minimum
+const MIN_MINOR_UNITS_DEFAULT = 50; // $0.50 in cents
+
+function getMinMinorUnits(curr: string): number {
+  if (curr === "bdt") return MIN_MINOR_UNITS_BDT;
+  return MIN_MINOR_UNITS_DEFAULT;
+}
+
 const clientUrl = () => process.env.CLIENT_URL || "http://localhost:3000";
 const resultUrl = (requestId: string | undefined, result: string) =>
   requestId
@@ -202,12 +210,10 @@ paymentRouter.post("/init", async (req, res) => {
       .json({ success: false, message: "Request not found" });
 
   if (request.status !== "AWAITING_PAYMENT" || request.finalFee == null) {
-    return res
-      .status(400)
-      .json({
-        success: false,
-        message: "This request is not ready for payment",
-      });
+    return res.status(400).json({
+      success: false,
+      message: "This request is not ready for payment",
+    });
   }
   const alreadyPaid =
     request.paymentStatus === "PAID" ||
@@ -216,6 +222,20 @@ paymentRouter.post("/init", async (req, res) => {
     return res
       .status(400)
       .json({ success: false, message: "This request is already paid" });
+  }
+
+  const curr = currency();
+  const unitAmount = toMinorUnits(request.finalFee);
+  const minUnits = getMinMinorUnits(curr);
+  if (unitAmount < minUnits) {
+    const minDisplay =
+      curr === "bdt"
+        ? `৳${(minUnits / 100).toFixed(0)}`
+        : `$${(minUnits / 100).toFixed(2)}`;
+    return res.status(400).json({
+      success: false,
+      message: `Minimum card payment is ${minDisplay} for Stripe checkout.`,
+    });
   }
 
   // close any older unfinished checkout for this request
@@ -261,8 +281,8 @@ paymentRouter.post("/init", async (req, res) => {
         {
           quantity: 1,
           price_data: {
-            currency: currency(),
-            unit_amount: toMinorUnits(request.finalFee),
+            currency: curr,
+            unit_amount: unitAmount,
             product_data: { name: `Waste collection ${request.requestNumber}` },
           },
         },
@@ -302,12 +322,10 @@ paymentRouter.post("/confirm", async (req, res) => {
     const result = await finalizeSession(parsed.data.sessionId, req.user!.id);
     res.json({ success: true, paid: result.ok });
   } catch {
-    res
-      .status(502)
-      .json({
-        success: false,
-        message: "Could not verify the payment with Stripe",
-      });
+    res.status(502).json({
+      success: false,
+      message: "Could not verify the payment with Stripe",
+    });
   }
 });
 
