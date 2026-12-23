@@ -23,76 +23,52 @@ export default function RequestDetailsPage() {
   const [cancelling, setCancelling] = useState(false);
   const [paying, setPaying] = useState(false);
 
-  const fetchRequest = useCallback(async () => {
-    return apiFetch<{ data: RequestDetails }>(`/api/requests/${id}`);
-  }, [id]);
-
-  const reload = useCallback(async () => {
+  const load = useCallback(async () => {
     try {
-      const res = await fetchRequest();
+      const res = await apiFetch<{ data: RequestDetails }>(
+        `/api/requests/${id}`,
+      );
       setRequest(res.data);
-      setFailed(false);
     } catch {
       setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [fetchRequest]);
+  }, [id]);
 
   useEffect(() => {
-    let active = true;
-    fetchRequest()
-      .then((res) => {
-        if (!active) return;
-        setRequest(res.data);
-        setFailed(false);
-      })
-      .catch(() => {
-        if (!active) return;
-        setFailed(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [fetchRequest]);
+    load();
+  }, [load]);
 
-  // customer comes back from Stripe: the server asks Stripe if it was really paid
+  // result of the payment gateway redirect (server validates, client confirms as backup)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const result = params.get("payment");
+    const tranId = params.get("tran_id");
     if (!result) return;
-    const sessionId = params.get("session_id");
+
     window.history.replaceState(null, "", window.location.pathname);
 
-    if (result === "success" && sessionId) {
-      apiFetch<{ paid: boolean }>("/api/payments/confirm", {
-        method: "POST",
-        body: JSON.stringify({ sessionId }),
-      })
-        .then((res) => {
-          if (res.paid) toast.success("Payment completed successfully");
-          else
-            toast.error(
-              "Payment could not be verified yet. Please refresh in a moment.",
-            );
+    if (result === "success") {
+      if (tranId) {
+        apiFetch("/api/payments/confirm", {
+          method: "POST",
+          body: JSON.stringify({ tranId }),
         })
-        .catch((e) =>
-          toast.error(e instanceof Error ? e.message : "Verification failed"),
-        )
-        .finally(() => {
-          void reload();
-        });
+          .catch(() => {})
+          .finally(() => load());
+      } else {
+        load();
+      }
+      toast.success("Payment completed successfully");
     } else if (result === "cancelled") {
-      const timer = setTimeout(() => {
-        toast("Payment was cancelled. You can try again.");
-        void reload();
-      }, 0);
-      return () => clearTimeout(timer);
+      toast("Payment was cancelled. You can try again.");
+      load();
+    } else {
+      toast.error("Payment failed. You can try again.");
+      load();
     }
-  }, [reload]);
+  }, [load]);
 
   async function handleCancel() {
     setCancelling(true);
@@ -100,7 +76,7 @@ export default function RequestDetailsPage() {
       await apiFetch(`/api/requests/${id}/cancel`, { method: "PATCH" });
       toast.success("Request cancelled");
       setConfirmCancel(false);
-      await reload();
+      await load();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not cancel request",
