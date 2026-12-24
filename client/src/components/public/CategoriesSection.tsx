@@ -2,21 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Cpu,
-  FileText,
-  Leaf,
-  Layers,
-  Package,
-  Recycle,
-  ShieldAlert,
-  Wine,
-  Wrench,
-} from "lucide-react";
+import { ArrowUpRight, Layers, ShieldAlert } from "lucide-react";
 import { useCategories } from "@/lib/use-categories";
 import Reveal from "./Reveal";
-import SectionHeading from "./SectionHeading";
 
 function formatRate(category: {
   pricePerKg?: number;
@@ -28,61 +16,25 @@ function formatRate(category: {
   return `৳${rate}/kg`;
 }
 
-function CategoryFallbackIcon({ name }: { name: string }) {
-  const key = name.toLowerCase();
-  if (key.includes("e-waste") || key.includes("electronic")) {
-    return <Cpu className="h-7 w-7 text-primary" />;
-  }
-  if (key.includes("glass")) return <Wine className="h-7 w-7 text-primary" />;
-  if (key.includes("metal")) return <Wrench className="h-7 w-7 text-primary" />;
-  if (key.includes("organic") || key.includes("compost")) {
-    return <Leaf className="h-7 w-7 text-primary" />;
-  }
-  if (key.includes("paper") || key.includes("card")) {
-    return <FileText className="h-7 w-7 text-primary" />;
-  }
-  if (key.includes("plastic")) {
-    return <Package className="h-7 w-7 text-primary" />;
-  }
-  return <Recycle className="h-7 w-7 text-primary" />;
-}
-
-function CategoryMedia({
-  src,
-  alt,
-  rateLabel,
-}: {
-  src?: string;
-  alt: string;
-  rateLabel: string | null;
-}) {
+function CategoryThumb({ src, alt }: { src?: string; alt: string }) {
   const [failed, setFailed] = useState(false);
-  const showImage = Boolean(src) && !failed;
+
+  if (!src || failed) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-[#E4ECE7] text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+        {alt}
+      </div>
+    );
+  }
 
   return (
-    <div className="relative h-44 w-full overflow-hidden border-b border-base-300/70 bg-[#EAF1EC]">
-      {showImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={src}
-          alt={alt}
-          onError={() => setFailed(true)}
-          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-        />
-      ) : (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#F4F7F5] via-[#EAF1EC] to-[#DCE8E2]">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-base-100">
-            <CategoryFallbackIcon name={alt} />
-          </div>
-        </div>
-      )}
-
-      {rateLabel && (
-        <span className="absolute right-3 top-3 rounded-full border border-base-300 bg-base-100/95 px-3 py-1 text-xs font-semibold tabular-nums text-[#0F241D]">
-          {rateLabel}
-        </span>
-      )}
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      onError={() => setFailed(true)}
+      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+    />
   );
 }
 
@@ -90,17 +42,23 @@ export default function CategoriesSection() {
   const { categories, loading, error } = useCategories();
 
   return (
-    <section className="bg-[#F4F7F5] py-16 sm:py-20">
+    <section className="bg-base-100 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-col items-center text-center">
-          <SectionHeading
-            eyebrow="What we collect"
-            title="Waste categories we accept"
-            subtitle="Choose from verified streams below. Per-kilogram pricing stays visible before you confirm pickup."
-          />
+        <div className="flex flex-col justify-between gap-4 border-b border-base-300/80 pb-6 md:flex-row md:items-end">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0F766E]">
+              What we collect
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F241D] sm:text-4xl">
+              Waste categories we accept
+            </h2>
+            <p className="mt-2 max-w-xl text-sm text-[#0F241D]/70">
+              Verified streams with per-kilogram rates visible before booking.
+            </p>
+          </div>
           <Link
             href="/waste-categories"
-            className="btn btn-outline btn-sm mt-5 border-base-300 bg-base-100 text-[#0F241D] hover:border-[#0F766E] hover:bg-[#0F766E]/5"
+            className="btn btn-outline btn-sm w-fit border-base-300 text-[#0F241D] hover:border-[#0F766E] hover:bg-[#F4F7F5]"
           >
             View all categories
             <ArrowUpRight className="h-4 w-4" />
@@ -108,62 +66,80 @@ export default function CategoriesSection() {
         </div>
 
         {loading ? (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="overflow-hidden rounded-2xl border border-base-300 bg-base-100"
-              >
-                <div className="skeleton h-44 w-full rounded-none" />
-                <div className="space-y-3 p-5">
-                  <div className="skeleton h-5 w-1/2" />
-                  <div className="skeleton h-4 w-full" />
-                  <div className="skeleton h-4 w-4/5" />
-                </div>
-              </div>
+                className="skeleton h-64 rounded-3xl border border-base-300"
+              />
             ))}
           </div>
         ) : error ? (
-          <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-base-300 bg-base-100 px-6 py-12 text-center">
+          <div className="mt-8 flex flex-col items-center rounded-3xl border border-base-300 bg-[#F4F7F5] px-6 py-12 text-center">
             <ShieldAlert className="h-7 w-7 text-error" />
             <p className="mt-3 text-sm font-semibold text-[#0F241D]">
               Could not load waste categories
             </p>
-            <p className="mt-1 text-xs text-base-content/65">
-              Please refresh or try again in a moment.
-            </p>
           </div>
         ) : categories.length === 0 ? (
-          <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-base-300 bg-base-100 px-6 py-12 text-center">
+          <div className="mt-8 flex flex-col items-center rounded-3xl border border-base-300 bg-[#F4F7F5] px-6 py-12 text-center">
             <Layers className="h-7 w-7 text-[#0F766E]" />
             <p className="mt-3 text-sm font-semibold text-[#0F241D]">
               No active waste categories yet
             </p>
           </div>
         ) : (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {categories.slice(0, 6).map((category, i) => {
               const rateLabel = formatRate(category);
+              const isLead = i === 0;
 
               return (
-                <Reveal key={category._id} delay={i * 0.05}>
-                  <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 transition hover:border-[#0F766E]/60">
-                    <CategoryMedia
-                      src={category.image}
-                      alt={category.name}
-                      rateLabel={rateLabel}
-                    />
+                <Reveal
+                  key={category._id}
+                  delay={i * 0.04}
+                  className={isLead ? "lg:col-span-2" : ""}
+                >
+                  <article
+                    className={`group flex h-full overflow-hidden rounded-3xl border border-base-300 transition hover:border-[#0F766E]/60 ${
+                      isLead
+                        ? "flex-col bg-[#0F241D] text-white sm:flex-row"
+                        : "flex-col bg-[#F4F7F5]/65 text-[#0F241D] hover:bg-base-100"
+                    }`}
+                  >
+                    <div
+                      className={`relative overflow-hidden ${
+                        isLead
+                          ? "h-48 sm:h-auto sm:w-2/5"
+                          : "h-40 w-full border-b border-base-300/70"
+                      }`}
+                    >
+                      <CategoryThumb src={category.image} alt={category.name} />
+                      {rateLabel && (
+                        <span className="absolute left-3 top-3 rounded-full bg-base-100/95 px-3 py-1 text-xs font-semibold tabular-nums text-[#0F241D]">
+                          {rateLabel}
+                        </span>
+                      )}
+                    </div>
 
-                    <div className="flex flex-1 flex-col p-5">
-                      <h3 className="text-lg font-semibold text-[#0F241D]">
-                        {category.name}
-                      </h3>
-                      <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-base-content/70">
-                        {category.description}
-                      </p>
+                    <div className="flex flex-1 flex-col justify-between p-6">
+                      <div>
+                        <h3 className="text-xl font-semibold tracking-tight">
+                          {category.name}
+                        </h3>
+                        <p
+                          className={`mt-2 line-clamp-3 text-sm leading-relaxed ${
+                            isLead ? "text-white/75" : "text-[#0F241D]/70"
+                          }`}
+                        >
+                          {category.description}
+                        </p>
+                      </div>
                       <Link
                         href={`/waste-categories?open=${category._id}`}
-                        className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#0F766E] hover:underline"
+                        className={`mt-5 inline-flex items-center gap-1 text-sm font-semibold hover:underline ${
+                          isLead ? "text-[#5EEAD4]" : "text-[#0F766E]"
+                        }`}
                       >
                         Learn more
                         <ArrowUpRight className="h-4 w-4" />
