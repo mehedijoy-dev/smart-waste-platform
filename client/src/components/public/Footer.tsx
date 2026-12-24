@@ -19,7 +19,7 @@ function SocialLink({
       target="_blank"
       rel="noreferrer"
       aria-label={label}
-      className="rounded-full bg-white/10 p-2.5 transition hover:bg-primary"
+      className="rounded-full border border-white/15 bg-white/5 p-2.5 text-[#F4F7F5] transition hover:border-[#5EEAD4] hover:bg-[#0F766E]"
     >
       {children}
     </a>
@@ -41,16 +41,19 @@ export default function Footer() {
   const { categories } = useCategories();
 
   return (
-    <footer className="bg-secondary text-secondary-content">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="bg-[#0F241D] text-[#F4F7F5]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div>
-          <Link href="/" className="flex items-center gap-2 text-xl font-bold">
-            <span className="rounded-lg bg-primary p-1.5 text-primary-content">
-              <Recycle size={20} />
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 text-xl font-bold text-white"
+          >
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F766E] text-white">
+              <Recycle size={19} />
             </span>
             EcoCollect
           </Link>
-          <p className="mt-4 text-sm opacity-80">
+          <p className="mt-4 text-sm leading-relaxed text-[#F4F7F5]/75">
             EcoCollect makes waste collection simple. Request a pickup, track it
             online and know exactly how your waste was recycled.
           </p>
@@ -88,35 +91,46 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="mb-4 font-semibold">Quick links</h3>
-          <ul className="space-y-2 text-sm opacity-80">
+          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">
+            Quick links
+          </h3>
+          <ul className="space-y-2 text-sm text-[#F4F7F5]/75">
             <li>
-              <Link href="/" className="hover:text-accent">
+              <Link href="/" className="transition hover:text-[#5EEAD4]">
                 Home
               </Link>
             </li>
             <li>
-              <Link href="/about" className="hover:text-accent">
+              <Link href="/about" className="transition hover:text-[#5EEAD4]">
                 About Us
               </Link>
             </li>
             <li>
-              <Link href="/services" className="hover:text-accent">
+              <Link
+                href="/services"
+                className="transition hover:text-[#5EEAD4]"
+              >
                 Services
               </Link>
             </li>
             <li>
-              <Link href="/waste-categories" className="hover:text-accent">
+              <Link
+                href="/waste-categories"
+                className="transition hover:text-[#5EEAD4]"
+              >
                 Categories
               </Link>
             </li>
             <li>
-              <Link href="/login" className="hover:text-accent">
+              <Link href="/login" className="transition hover:text-[#5EEAD4]">
                 Login
               </Link>
             </li>
             <li>
-              <Link href="/register" className="hover:text-accent">
+              <Link
+                href="/register"
+                className="transition hover:text-[#5EEAD4]"
+              >
                 Register
               </Link>
             </li>
@@ -124,13 +138,15 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="mb-4 font-semibold">Waste categories</h3>
-          <ul className="space-y-2 text-sm opacity-80">
+          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">
+            Waste categories
+          </h3>
+          <ul className="space-y-2 text-sm text-[#F4F7F5]/75">
             {categories.slice(0, 6).map((category) => (
               <li key={category._id}>
                 <Link
                   href={`/waste-categories?open=${category._id}`}
-                  className="hover:text-accent"
+                  className="transition hover:text-[#5EEAD4]"
                 >
                   {category.name}
                 </Link>
@@ -138,7 +154,10 @@ export default function Footer() {
             ))}
             {categories.length === 0 && (
               <li>
-                <Link href="/waste-categories" className="hover:text-accent">
+                <Link
+                  href="/waste-categories"
+                  className="transition hover:text-[#5EEAD4]"
+                >
                   View all categories
                 </Link>
               </li>
@@ -147,30 +166,34 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="mb-4 font-semibold">Contact</h3>
-          <ul className="space-y-3 text-sm opacity-80">
+          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">
+            Contact
+          </h3>
+          <ul className="space-y-3 text-sm text-[#F4F7F5]/75">
             <li className="flex items-start gap-2">
-              <MapPin size={16} className="mt-0.5 shrink-0" /> Agrabad
-              Commercial Area, Chattogram
+              <MapPin size={16} className="mt-0.5 shrink-0 text-[#5EEAD4]" />
+              Agrabad Commercial Area, Chattogram
             </li>
             <li className="flex items-center gap-2">
-              <Mail size={16} className="shrink-0" /> support@ecocollect.com
+              <Mail size={16} className="shrink-0 text-[#5EEAD4]" />
+              support@ecocollect.com
             </li>
             <li className="flex items-center gap-2">
-              <Phone size={16} className="shrink-0" /> +880 1700-000000
+              <Phone size={16} className="shrink-0 text-[#5EEAD4]" />
+              +880 1700-000000
             </li>
           </ul>
         </div>
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-sm opacity-80 sm:flex-row">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-sm text-[#F4F7F5]/70 sm:flex-row sm:px-6">
           <p>© 2026 EcoCollect. All rights reserved.</p>
           <div className="flex gap-5">
-            <Link href="/privacy" className="hover:text-accent">
+            <Link href="/privacy" className="transition hover:text-[#5EEAD4]">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-accent">
+            <Link href="/terms" className="transition hover:text-[#5EEAD4]">
               Terms and Conditions
             </Link>
           </div>

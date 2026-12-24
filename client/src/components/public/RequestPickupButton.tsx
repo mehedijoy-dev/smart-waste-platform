@@ -4,7 +4,7 @@ import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 
 export default function RequestPickupButton({
-  className = "btn btn-primary",
+  className = "btn border-0 bg-[#0F766E] text-white hover:bg-[#0B5D57]",
   children = "Request Waste Pickup",
 }: {
   className?: string;
