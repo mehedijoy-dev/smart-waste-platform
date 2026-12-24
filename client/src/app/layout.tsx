@@ -37,14 +37,14 @@ export default function RootLayout({
       data-theme="ecocollect"
       className={`${sora.variable} ${jakarta.variable} scroll-smooth`}
     >
-      <body className="min-h-screen bg-base-200 font-sans text-base-content antialiased selection:bg-primary/15 selection:text-primary">
+      <body className="min-h-screen bg-base-100 font-sans text-base-content antialiased selection:bg-accent/25 selection:text-base-content">
         {children}
         <Toaster
           position="top-right"
           toastOptions={{
             duration: 3500,
             className:
-              "!rounded-xl !border !border-base-300 !bg-base-100 !text-sm !font-medium !text-base-content !shadow-md",
+              "!rounded-xl !border !border-base-300 !bg-base-200 !text-sm !font-medium !text-base-content !shadow-lg",
           }}
         />
       </body>
