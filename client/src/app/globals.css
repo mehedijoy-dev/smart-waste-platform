@@ -10,31 +10,31 @@
   color-scheme: light;
 
   --color-base-100: #ffffff;
-  --color-base-200: #f5f8ff;
-  --color-base-300: #e2e8f5;
-  --color-base-content: #0f1b3d;
+  --color-base-200: #f4f7f5;
+  --color-base-300: #dce5e0;
+  --color-base-content: #0f241d;
 
-  --color-primary: #1d4ed8;
+  --color-primary: #0f766e;
   --color-primary-content: #ffffff;
-  --color-secondary: #0f2557;
+  --color-secondary: #134e4a;
   --color-secondary-content: #ffffff;
-  --color-accent: #facc15;
-  --color-accent-content: #0f1b3d;
-  --color-neutral: #0f2557;
-  --color-neutral-content: #ffffff;
+  --color-accent: #d97706;
+  --color-accent-content: #ffffff;
+  --color-neutral: #0f241d;
+  --color-neutral-content: #f4f7f5;
 
   --color-info: #0369a1;
   --color-info-content: #ffffff;
   --color-success: #15803d;
   --color-success-content: #ffffff;
-  --color-warning: #f59e0b;
-  --color-warning-content: #1c1400;
+  --color-warning: #ca8a04;
+  --color-warning-content: #1a1400;
   --color-error: #dc2626;
   --color-error-content: #ffffff;
 
   --radius-selector: 0.5rem;
   --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
+  --radius-box: 0.875rem;
 
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
@@ -49,9 +49,19 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     font-family: var(--font-sora), sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }
