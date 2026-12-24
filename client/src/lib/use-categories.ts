@@ -9,14 +9,25 @@ export function useCategories() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories`)
+    const controller = new AbortController();
+
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories`, {
+      signal: controller.signal,
+    })
       .then((res) => {
         if (!res.ok) throw new Error("Failed");
         return res.json();
       })
-      .then((json) => setCategories(json.data as Category[]))
-      .catch(() => setError(true))
+      .then((json) => {
+        const list = Array.isArray(json?.data) ? (json.data as Category[]) : [];
+        setCategories(list);
+      })
+      .catch((err) => {
+        if (err?.name !== "AbortError") setError(true);
+      })
       .finally(() => setLoading(false));
+
+    return () => controller.abort();
   }, []);
 
   return { categories, loading, error };
