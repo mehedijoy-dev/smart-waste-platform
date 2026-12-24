@@ -29,7 +29,10 @@ export default function Navbar() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
 
-  const role = (session?.user.role ?? "customer") as keyof typeof DASHBOARD;
+  const rawRole = session?.user.role;
+  const role: keyof typeof DASHBOARD =
+    rawRole === "operator" || rawRole === "admin" ? rawRole : "customer";
+
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -40,29 +43,31 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-base-300 bg-base-100/90 backdrop-blur">
-      <div className="navbar mx-auto max-w-7xl px-4">
+    <header className="sticky top-0 z-40 border-b border-base-300/90 bg-base-100/95 backdrop-blur">
+      <div className="navbar mx-auto max-w-7xl px-4 sm:px-6">
         <div className="navbar-start">
           <div className="dropdown lg:hidden">
             <div
               tabIndex={0}
               role="button"
-              className="btn btn-ghost btn-square"
+              className="btn btn-ghost btn-square text-[#0F241D]"
               aria-label="Open menu"
             >
-              <Menu size={22} />
+              <Menu size={21} />
             </div>
             <ul
               tabIndex={0}
-              className="menu dropdown-content z-50 mt-3 w-56 rounded-box bg-base-100 p-2 shadow"
+              className="menu dropdown-content z-50 mt-3 w-56 rounded-2xl border border-base-300 bg-base-100 p-2 shadow-sm"
             >
               {LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className={
-                      isActive(link.href) ? "font-semibold text-primary" : ""
-                    }
+                    className={`rounded-xl ${
+                      isActive(link.href)
+                        ? "bg-[#F4F7F5] font-semibold text-[#0F766E]"
+                        : "text-[#0F241D]"
+                    }`}
                   >
                     {link.label}
                   </Link>
@@ -70,22 +75,28 @@ export default function Navbar() {
               ))}
             </ul>
           </div>
-          <Link href="/" className="flex items-center gap-2 text-xl font-bold">
-            <span className="rounded-lg bg-primary p-1.5 text-primary-content">
-              <Recycle size={20} />
+
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-[#0F241D] sm:text-xl"
+          >
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F766E] text-white">
+              <Recycle size={19} />
             </span>
             EcoCollect
           </Link>
         </div>
 
         <nav className="navbar-center hidden lg:flex">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-1 rounded-full border border-base-300/80 bg-[#F4F7F5] p-1">
             {LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className={`rounded-lg px-4 py-2 text-sm font-medium transition hover:bg-base-200 ${
-                    isActive(link.href) ? "text-primary" : ""
+                  className={`inline-flex rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                    isActive(link.href)
+                      ? "bg-base-100 font-semibold text-[#0F766E] shadow-xs"
+                      : "text-[#0F241D]/80 hover:text-[#0F241D]"
                   }`}
                 >
                   {link.label}
@@ -97,15 +108,18 @@ export default function Navbar() {
 
         <div className="navbar-end gap-2">
           {isPending ? (
-            <div className="skeleton h-9 w-28" />
+            <div className="skeleton h-9 w-28 rounded-xl" />
           ) : !session ? (
             <>
-              <Link href="/login" className="btn btn-ghost btn-sm sm:btn-md">
+              <Link
+                href="/login"
+                className="btn btn-ghost btn-sm text-[#0F241D] hover:bg-[#F4F7F5] sm:btn-md"
+              >
                 Login
               </Link>
               <Link
                 href="/register"
-                className="btn btn-primary btn-sm sm:btn-md"
+                className="btn btn-sm border-0 bg-[#0F766E] text-white hover:bg-[#0B5D57] sm:btn-md"
               >
                 Register
               </Link>
@@ -114,7 +128,7 @@ export default function Navbar() {
             <>
               <Link
                 href={DASHBOARD[role]}
-                className="btn btn-outline btn-sm hidden sm:inline-flex"
+                className="btn btn-outline btn-sm hidden border-base-300 text-[#0F241D] hover:border-[#0F766E] hover:bg-[#F4F7F5] sm:inline-flex"
               >
                 Dashboard
               </Link>
@@ -122,7 +136,7 @@ export default function Navbar() {
                 <div
                   tabIndex={0}
                   role="button"
-                  className="btn btn-ghost btn-circle avatar avatar-placeholder"
+                  className="btn btn-ghost btn-circle avatar avatar-placeholder border border-base-300"
                 >
                   {session.user.image ? (
                     <div className="w-10 rounded-full">
@@ -130,33 +144,38 @@ export default function Navbar() {
                       <img src={session.user.image} alt={session.user.name} />
                     </div>
                   ) : (
-                    <div className="w-10 rounded-full bg-primary text-primary-content">
+                    <div className="w-10 rounded-full bg-[#0F766E] text-sm font-semibold text-white">
                       <span>{session.user.name.charAt(0).toUpperCase()}</span>
                     </div>
                   )}
                 </div>
                 <ul
                   tabIndex={0}
-                  className="menu dropdown-content z-50 mt-3 w-60 rounded-box bg-base-100 p-2 shadow"
+                  className="menu dropdown-content z-50 mt-3 w-64 rounded-2xl border border-base-300 bg-base-100 p-2 shadow-sm"
                 >
-                  <li className="px-3 py-2">
-                    <span className="block font-semibold">
+                  <li className="border-b border-base-300/70 px-3 py-2.5">
+                    <span className="block font-semibold text-[#0F241D]">
                       {session.user.name}
                     </span>
-                    <span className="block text-xs opacity-70">
+                    <span className="block truncate text-xs text-[#0F241D]/65">
                       {session.user.email}
                     </span>
                   </li>
-                  <li>
-                    <Link href={DASHBOARD[role]}>Dashboard</Link>
+                  <li className="mt-1">
+                    <Link href={DASHBOARD[role]} className="rounded-xl">
+                      Dashboard
+                    </Link>
                   </li>
                   <li>
-                    <Link href={PROFILE[role]}>
+                    <Link href={PROFILE[role]} className="rounded-xl">
                       <User size={16} /> Profile
                     </Link>
                   </li>
                   <li>
-                    <button onClick={logout}>
+                    <button
+                      onClick={logout}
+                      className="rounded-xl text-error hover:bg-error/10"
+                    >
                       <LogOut size={16} /> Logout
                     </button>
                   </li>
