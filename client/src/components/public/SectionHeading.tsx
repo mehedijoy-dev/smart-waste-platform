@@ -1,25 +1,36 @@
-"use client";
-
-import { motion } from "motion/react";
-
-export default function Reveal({
-  children,
-  delay = 0,
-  className,
+﻿export default function SectionHeading({
+  eyebrow,
+  title,
+  subtitle,
+  align = "center",
 }: {
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  align?: "center" | "left";
 }) {
+  const isLeft = align === "left";
+
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+    <div
+      className={`max-w-2xl ${isLeft ? "text-left" : "mx-auto text-center"}`}
     >
-      {children}
-    </motion.div>
+      <div
+        className={`inline-flex items-center gap-2 rounded-full border border-[#A3E635]/35 bg-[#A3E635]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#3F6212] ${
+          isLeft ? "" : "justify-center"
+        }`}
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-[#A3E635]" />
+        {eyebrow}
+      </div>
+      <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#111C14] sm:text-4xl">
+        {title}
+      </h2>
+      {subtitle && (
+        <p className="mt-2.5 text-sm leading-relaxed text-[#111C14]/70 sm:text-base">
+          {subtitle}
+        </p>
+      )}
+    </div>
   );
 }
