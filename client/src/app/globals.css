@@ -10,80 +10,6 @@
   color-scheme: light;
 
   --color-base-100: #ffffff;
-  --color-base-200: #f6f8f6;
-  --color-base-300: #e2e8e4;
-  --color-base-content: #0f241d;
-
-  --color-primary: #0f766e;
-  --color-primary-content: #ffffff;
-  --color-secondary: #14532d;
-  --color-secondary-content: #ffffff;
-  --color-accent: #65a30d;
-  --color-accent-content: #ffffff;
-  --color-neutral: #111815;
-  --color-neutral-content: #f4f7f5;
-
-  --color-info: #0369a1;
-  --color-info-content: #ffffff;
-  --color-success: #15803d;
-  --color-success-content: #ffffff;
-  --color-warning: #ca8a04;
-  --color-warning-content: #1a1400;
-  --color-error: #dc2626;
-  --color-error-content: #ffffff;
-
-  --radius-selector: 9999px;
-  --radius-field: 0.75rem;
-  --radius-box: 1.5rem;
-
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
-}
-
-@theme inline {
-  --font-sans: var(--font-jakarta);
-  --font-heading: var(--font-sora);
-}
-
-@layer base {
-  html {
-    scroll-behavior: smooth;
-    color-scheme: light;
-  }
-
-  body {
-    background-color: #ffffff;
-    color: #0f241d;
-    overflow-x: hidden;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-sora), sans-serif;
-    letter-spacing: -0.025em;
-  }
-
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
-  }
-}
-@import "tailwindcss";
-
-@plugin "daisyui" {
-  themes: false;
-}
-
-@plugin "daisyui/theme" {
-  name: "ecocollect";
-  default: true;
-  color-scheme: light;
-
-  --color-base-100: #ffffff;
   --color-base-200: #f7f9f5;
   --color-base-300: #e3e8df;
   --color-base-content: #111c14;
@@ -118,8 +44,9 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-jakarta);
-  --font-heading: var(--font-sora);
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --font-serif: var(--font-heading);
 }
 
 @layer base {
@@ -138,8 +65,8 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-sora), sans-serif;
-    letter-spacing: -0.025em;
+    font-family: var(--font-heading), sans-serif;
+    letter-spacing: -0.03em;
   }
 
   .tabular-nums {

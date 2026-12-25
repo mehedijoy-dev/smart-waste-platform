@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Sora } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
 
-const sora = Sora({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-sora",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-jakarta",
+  weight: ["500", "600", "700"],
+  variable: "--font-heading",
   display: "swap",
 });
 
@@ -35,16 +35,16 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="ecocollect"
-      className={`${sora.variable} ${jakarta.variable} scroll-smooth`}
+      className={`${inter.variable} ${spaceGrotesk.variable} scroll-smooth`}
     >
-      <body className="min-h-screen bg-base-100 font-sans text-base-content antialiased selection:bg-accent/25 selection:text-base-content">
+      <body className="min-h-screen bg-base-100 font-sans text-base-content antialiased selection:bg-primary/30 selection:text-base-content">
         {children}
         <Toaster
           position="top-right"
           toastOptions={{
             duration: 3500,
             className:
-              "!rounded-xl !border !border-base-300 !bg-base-200 !text-sm !font-medium !text-base-content !shadow-lg",
+              "!rounded-2xl !border !border-base-300 !bg-base-100 !text-sm !font-medium !text-base-content !shadow-lg",
           }}
         />
       </body>
