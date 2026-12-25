@@ -54,7 +54,7 @@ export default function CategoryFormModal({
     const payload = {
       name: values.name,
       description: values.description,
-      image: values.image,
+      image: values.image.trim(),
       pricePerKg: values.pricePerKg,
       isActive: values.isActive,
       acceptedExamples: values.acceptedExamples
@@ -189,16 +189,40 @@ export default function CategoryFormModal({
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/75">
               Category image
             </label>
-            <div className="rounded-2xl border border-white/10 bg-[#16241A]/70 p-3">
+            <div className="space-y-3 rounded-2xl border border-white/10 bg-[#16241A]/70 p-3">
               <Controller
                 name="image"
                 control={control}
                 render={({ field }) => (
-                  <ImageUpload
-                    value={field.value}
-                    onChange={field.onChange}
-                    folder="categories"
-                  />
+                  <>
+                    <input
+                      type="url"
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      placeholder="https://... (paste existing image link)"
+                      className="input w-full rounded-xl border border-white/15 bg-[#111C14] text-sm text-white placeholder:text-white/35 focus:border-[#A3E635] focus:outline-none"
+                    />
+
+                    <ImageUpload
+                      value={field.value}
+                      onChange={field.onChange}
+                      folder="categories"
+                    />
+
+                    {field.value ? (
+                      <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#111C14]/80 p-2">
+                        <img
+                          src={field.value}
+                          alt="Category preview"
+                          className="h-12 w-12 rounded-lg object-cover"
+                        />
+                        <span className="truncate text-xs text-white/65">
+                          {field.value}
+                        </span>
+                      </div>
+                    ) : null}
+                  </>
                 )}
               />
             </div>
