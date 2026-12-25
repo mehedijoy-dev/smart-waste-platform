@@ -92,31 +92,40 @@ export default function CategoriesSection() {
   const visible = categories.slice(0, 6);
 
   return (
-    <section className="bg-white py-16 sm:py-24">
+    <section className="bg-white py-10 sm:py-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#E3E8DF] pb-7 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-5 rounded-3xl border border-[#1F3124] bg-[#111C14] p-6 text-white sm:p-7 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#65A30D]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#A3E635]/35 bg-[#A3E635]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#A3E635]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#A3E635]" />
               What we collect
-            </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#111C14] sm:text-4xl">
+            </div>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Waste categories we accept
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-[#111C14]/70">
+            <p className="mt-1.5 max-w-xl text-sm text-white/75">
               Verified streams with per-kilogram rates visible before booking.
             </p>
           </div>
-          <Link
-            href="/waste-categories"
-            className="group inline-flex w-fit items-center gap-2 rounded-full border border-[#111C14] bg-[#111C14] px-4 py-2 text-sm font-semibold text-white transition hover:border-[#A3E635] hover:bg-[#A3E635] hover:text-[#111C14]"
-          >
-            View all categories
-            <ArrowUpRight className="h-4 w-4 arrow-tilt" />
-          </Link>
+
+          <div className="flex flex-wrap items-center gap-3 self-start md:self-end">
+            {!loading && categories.length > 0 && (
+              <span className="rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold tabular-nums text-[#A3E635]">
+                {visible.length} active streams
+              </span>
+            )}
+            <Link
+              href="/waste-categories"
+              className="group inline-flex w-fit items-center gap-2 rounded-full bg-[#A3E635] px-4 py-2 text-sm font-semibold text-[#111C14] transition hover:bg-[#BEF264]"
+            >
+              View all categories
+              <ArrowUpRight className="h-4 w-4 arrow-tilt" />
+            </Link>
+          </div>
         </div>
 
         {loading ? (
-          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
@@ -125,21 +134,21 @@ export default function CategoriesSection() {
             ))}
           </div>
         ) : error ? (
-          <div className="mt-9 flex flex-col items-center rounded-3xl border border-[#1F3124] bg-[#111C14] px-6 py-12 text-center text-white">
+          <div className="mt-6 flex flex-col items-center rounded-3xl border border-[#1F3124] bg-[#111C14] px-6 py-12 text-center text-white">
             <ShieldAlert className="h-7 w-7 text-[#A3E635]" />
             <p className="mt-3 text-sm font-semibold">
               Could not load waste categories
             </p>
           </div>
         ) : visible.length === 0 ? (
-          <div className="mt-9 flex flex-col items-center rounded-3xl border border-[#1F3124] bg-[#111C14] px-6 py-12 text-center text-white">
+          <div className="mt-6 flex flex-col items-center rounded-3xl border border-[#1F3124] bg-[#111C14] px-6 py-12 text-center text-white">
             <Layers className="h-7 w-7 text-[#A3E635]" />
             <p className="mt-3 text-sm font-semibold">
               No active waste categories yet
             </p>
           </div>
         ) : (
-          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((category, i) => {
               const rateLabel = formatRate(category);
               const photoUrl = getCategoryPhoto(category.name, i);
