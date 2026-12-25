@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { isValidObjectId } from "mongoose";
 import { verifyToken } from "../middleware/auth.js";
 import { Notification } from "../models/Notification.js";
@@ -7,13 +7,10 @@ export const notificationRouter = Router();
 
 notificationRouter.use(verifyToken);
 
-function getUserId(req: Express.Request): string | undefined {
+function getUserId(req: Request): string | undefined {
   const authUser = (req as unknown as { user?: Record<string, unknown> }).user;
-  return (
-    (authUser?._id as string | undefined) ||
-    (authUser?.id as string | undefined) ||
-    (authUser?.userId as string | undefined)
-  );
+  const raw = authUser?._id ?? authUser?.id ?? authUser?.userId;
+  return typeof raw === "string" && raw.trim() ? raw : undefined;
 }
 
 // GET /api/notifications
@@ -33,6 +30,7 @@ notificationRouter.get("/", async (req, res) => {
     return res.json({
       success: true,
       data: notifications,
+      notifications,
       unreadCount,
     });
   } catch {
@@ -52,17 +50,15 @@ notificationRouter.patch("/read-all", async (req, res) => {
 
     await Notification.updateMany(
       { userId, isRead: false },
-      { $set: { isRead: true } },
+      { $set: { isRead: true, read: true } },
     );
 
-    return res.json({ success: true });
+    return res.json({ success: true, unreadCount: 0 });
   } catch {
-    return res
-      .status(500)
-      .json({
-        success: false,
-        message: "Failed to mark notifications as read",
-      });
+    return res.status(500).json({
+      success: false,
+      message: "Failed to mark notifications as read",
+    });
   }
 });
 
@@ -83,7 +79,7 @@ notificationRouter.patch("/:id/read", async (req, res) => {
 
     const updated = await Notification.findOneAndUpdate(
       { _id: id, userId },
-      { $set: { isRead: true } },
+      { $set: { isRead: true, read: true } },
       { new: true },
     ).lean();
 

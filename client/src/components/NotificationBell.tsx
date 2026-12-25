@@ -21,9 +21,48 @@ function isItemUnread(item: NotificationItem): boolean {
   return !(item.read ?? item.isRead ?? false);
 }
 
+function extractList(raw: unknown): NotificationItem[] {
+  if (Array.isArray(raw)) return raw as NotificationItem[];
+  if (raw && typeof raw === "object") {
+    const obj = raw as {
+      notifications?: unknown;
+      data?: unknown;
+    };
+    if (Array.isArray(obj.notifications)) {
+      return obj.notifications as NotificationItem[];
+    }
+    if (Array.isArray(obj.data)) {
+      return obj.data as NotificationItem[];
+    }
+    if (obj.data && typeof obj.data === "object") {
+      const nested = (obj.data as { notifications?: unknown }).notifications;
+      if (Array.isArray(nested)) return nested as NotificationItem[];
+    }
+  }
+  return [];
+}
+
+function extractUnreadCount(
+  raw: unknown,
+  fallbackList: NotificationItem[],
+): number {
+  if (raw && typeof raw === "object") {
+    const obj = raw as {
+      unreadCount?: unknown;
+      data?: { unreadCount?: unknown };
+    };
+    if (typeof obj.unreadCount === "number") return obj.unreadCount;
+    if (obj.data && typeof obj.data.unreadCount === "number") {
+      return obj.data.unreadCount;
+    }
+  }
+  return fallbackList.filter(isItemUnread).length;
+}
+
 export function NotificationBell() {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
+  const reqIdRef = useRef(0);
 
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
@@ -31,46 +70,34 @@ export function NotificationBell() {
   const [loading, setLoading] = useState(false);
 
   const loadNotifications = useCallback(async (showSpinner = false) => {
+    const reqId = ++reqIdRef.current;
     if (showSpinner) setLoading(true);
+
     try {
-      const raw = await apiFetch<
-        | {
-            notifications?: NotificationItem[];
-            unreadCount?: number;
-            data?: {
-              notifications?: NotificationItem[];
-              unreadCount?: number;
-            };
-          }
-        | NotificationItem[]
-      >(NOTIFICATIONS_BASE);
+      const raw = await apiFetch<unknown>(NOTIFICATIONS_BASE);
+      if (reqId !== reqIdRef.current) return;
 
-      const payload = Array.isArray(raw)
-        ? { notifications: raw, unreadCount: undefined }
-        : (raw?.data ?? raw);
-
-      const list = Array.isArray(payload?.notifications)
-        ? payload.notifications
-        : [];
-
-      const computedUnread = list.filter(isItemUnread).length;
-      const count =
-        typeof payload?.unreadCount === "number"
-          ? payload.unreadCount
-          : computedUnread;
+      const list = extractList(raw);
+      const count = extractUnreadCount(raw, list);
 
       setItems(list);
       setUnreadCount(count);
     } catch {
       // silent fail on header poll
     } finally {
-      if (showSpinner) setLoading(false);
+      if (showSpinner && reqId === reqIdRef.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     loadNotifications(true);
-    const timer = setInterval(() => loadNotifications(false), 30000);
+
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadNotifications(false);
+      }
+    }, 30000);
+
     return () => clearInterval(timer);
   }, [loadNotifications]);
 
@@ -83,39 +110,61 @@ export function NotificationBell() {
         setOpen(false);
       }
     }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+
     document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   async function handleMarkRead(item: NotificationItem) {
-    if (isItemUnread(item)) {
+    const wasUnread = isItemUnread(item);
+    setOpen(false);
+
+    if (wasUnread) {
+      const prevItems = items;
+      const prevCount = unreadCount;
+
+      setItems((prev) =>
+        prev.map((n) =>
+          n._id === item._id ? { ...n, read: true, isRead: true } : n,
+        ),
+      );
+      setUnreadCount((c) => Math.max(0, c - 1));
+
       try {
         await apiFetch(`${NOTIFICATIONS_BASE}/${item._id}/read`, {
           method: "PATCH",
         });
-        setItems((prev) =>
-          prev.map((n) =>
-            n._id === item._id ? { ...n, read: true, isRead: true } : n,
-          ),
-        );
-        setUnreadCount((c) => Math.max(0, c - 1));
       } catch {
-        // ignore
+        setItems(prevItems);
+        setUnreadCount(prevCount);
       }
     }
-    setOpen(false);
+
     if (item.link) {
       router.push(item.link);
     }
   }
 
   async function handleMarkAllRead() {
+    const prevItems = items;
+    const prevCount = unreadCount;
+
+    setItems((prev) => prev.map((n) => ({ ...n, read: true, isRead: true })));
+    setUnreadCount(0);
+
     try {
       await apiFetch(`${NOTIFICATIONS_BASE}/read-all`, { method: "PATCH" });
-      setItems((prev) => prev.map((n) => ({ ...n, read: true, isRead: true })));
-      setUnreadCount(0);
     } catch {
-      // ignore
+      setItems(prevItems);
+      setUnreadCount(prevCount);
     }
   }
 
@@ -131,13 +180,14 @@ export function NotificationBell() {
           if (next) loadNotifications(items.length === 0);
         }}
         aria-label={`Notifications (${unreadCount} unread)`}
-        className="btn btn-ghost btn-circle relative border border-base-300 bg-base-100 overflow-visible"
+        aria-expanded={open}
+        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#26382B] bg-[#111C14] text-white transition hover:border-[#A3E635]/60 hover:bg-[#16241A]"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
           <span
             data-testid="notification-badge"
-            className="pointer-events-none absolute -right-1 -top-1 z-10 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 text-[10px] font-bold leading-none text-error-content ring-2 ring-base-100"
+            className="pointer-events-none absolute -top-1 -right-1 z-10 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#0B120D]"
           >
             {badgeLabel}
           </span>
@@ -145,14 +195,14 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-lg">
-          <div className="flex items-center justify-between border-b border-base-200 px-4 py-3">
+        <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-[#1F3124] bg-[#0B120D] text-white shadow-2xl">
+          <div className="flex items-center justify-between border-b border-[#1F3124] px-4 py-3">
             <span className="text-sm font-semibold">Notifications</span>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#A3E635] hover:underline"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 Mark all read
@@ -160,11 +210,11 @@ export function NotificationBell() {
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-base-200">
+          <div className="max-h-80 divide-y divide-[#1F3124]/70 overflow-y-auto">
             {loading && items.length === 0 ? (
-              <div className="p-4 text-xs opacity-70">Loading...</div>
+              <div className="p-4 text-xs text-white/60">Loading...</div>
             ) : items.length === 0 ? (
-              <div className="p-6 text-center text-xs opacity-70">
+              <div className="p-6 text-center text-xs text-white/60">
                 No notifications yet.
               </div>
             ) : (
@@ -175,19 +225,19 @@ export function NotificationBell() {
                     key={item._id}
                     type="button"
                     onClick={() => handleMarkRead(item)}
-                    className={`flex w-full flex-col gap-1 px-4 py-3 text-left transition hover:bg-base-200/70 ${
-                      unread ? "bg-primary/5" : "bg-base-100"
+                    className={`flex w-full flex-col gap-1 px-4 py-3 text-left transition hover:bg-[#111C14] ${
+                      unread ? "bg-[#A3E635]/[0.06]" : "bg-[#0B120D]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold">
+                      <span className="text-xs font-semibold text-white">
                         {item.title}
                       </span>
                       {unread && (
-                        <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-[#A3E635]" />
                       )}
                     </div>
-                    <p className="line-clamp-2 text-xs opacity-75">
+                    <p className="line-clamp-2 text-xs text-white/70">
                       {item.message}
                     </p>
                   </button>
