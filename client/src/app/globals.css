@@ -73,3 +73,101 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+@layer components {
+  .arrow-tilt,
+  .arrow-tilt-right,
+  .arrow-tilt-left,
+  .arrow-tilt-up,
+  .arrow-tilt-down {
+    display: inline-flex;
+    flex-shrink: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: 0deg;
+    transition: rotate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .arrow-tilt,
+  .group:hover .arrow-tilt-right,
+  .group:hover .arrow-tilt-down {
+    rotate: -45deg;
+  }
+
+  .group:hover .arrow-tilt-left,
+  .group:hover .arrow-tilt-up {
+    rotate: 45deg;
+  }
+}
+
+/* Global auto diagonal tilt for all directional arrows across the entire app */
+:is(a, button, .btn, [role="button"], .group):not(.no-arrow-tilt)
+  :is(
+    svg.lucide-arrow-right,
+    svg.lucide-arrow-down,
+    svg.lucide-arrow-left,
+    svg.lucide-arrow-up,
+    svg.lucide-arrow-up-right,
+    svg.lucide-move-right,
+    svg.lucide-move-up-right,
+    svg.lucide-corner-up-right,
+    [data-arrow]
+  ) {
+  transform-box: fill-box;
+  transform-origin: center;
+  rotate: 0deg;
+  transition: rotate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: rotate;
+}
+
+:is(a:hover, button:hover, .btn:hover, [role="button"]:hover, .group:hover):not(
+    .no-arrow-tilt
+  )
+  :is(
+    svg.lucide-arrow-right,
+    svg.lucide-arrow-down,
+    svg.lucide-move-right,
+    svg.lucide-corner-up-right
+  ),
+svg.lucide-arrow-right:hover,
+svg.lucide-arrow-down:hover {
+  rotate: -45deg;
+}
+
+:is(a:hover, button:hover, .btn:hover, [role="button"]:hover, .group:hover):not(
+    .no-arrow-tilt
+  )
+  :is(
+    svg.lucide-arrow-left,
+    svg.lucide-arrow-up,
+    svg.lucide-arrow-up-right,
+    svg.lucide-move-up-right
+  ),
+svg.lucide-arrow-left:hover,
+svg.lucide-arrow-up:hover,
+svg.lucide-arrow-up-right:hover {
+  rotate: 45deg;
+}
+
+/* Optional: keep explicit data-arrow tilt exact if ever used */
+:is(a:hover, button:hover, .btn:hover, [role="button"]:hover, .group:hover):not(
+    .no-arrow-tilt
+  )
+  [data-arrow="right"],
+:is(a:hover, button:hover, .btn:hover, [role="button"]:hover, .group:hover):not(
+    .no-arrow-tilt
+  )
+  [data-arrow="down"] {
+  rotate: -45deg;
+}
+
+:is(a:hover, button:hover, .btn:hover, [role="button"]:hover, .group:hover):not(
+    .no-arrow-tilt
+  )
+  [data-arrow="left"],
+:is(a:hover, button:hover, .btn:hover, [role="button"]:hover, .group:hover):not(
+    .no-arrow-tilt
+  )
+  [data-arrow="up"] {
+  rotate: 45deg;
+}
