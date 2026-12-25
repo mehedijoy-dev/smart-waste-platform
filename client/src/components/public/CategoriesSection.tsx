@@ -6,6 +6,55 @@ import { ArrowUpRight, Layers, ShieldAlert } from "lucide-react";
 import { useCategories } from "@/lib/use-categories";
 import Reveal from "./Reveal";
 
+const CATEGORY_IMAGE_URLS = {
+  ewaste: "https://earth.org/wp-content/uploads/2022/05/Untitled-design-30.jpg",
+  glass:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSCKKsuoHbGvfMPJOhU43SGHpha6OCBG4PfIpDwYw7SezzwN5jwCKCwyZU&s=10",
+  metal:
+    "https://img.magnific.com/premium-photo/pile-rusty-metal-scrap-waste-recycling-facility-salvage_908344-250716.jpg?semt=ais_hybrid&w=740&q=80",
+  organic:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-pnqUAnCLLFTbtnEqQkpceyTc5EQ0VGVlypOWdJcWU5uOEBuHRx0jCmTm&s=10",
+  paper:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSchS_Tdodf8j8iSP9_CRuRkGGWxhIUbO9K-qqTBmFcGHp5zkqEayZJj_c&s=10",
+  plastic:
+    "https://www.azocleantech.com/images/Article_Images/ImageForArticle_913(1).jpg",
+  fallback:
+    "https://earth.org/wp-content/uploads/2022/05/Untitled-design-30.jpg",
+};
+
+function getCategoryPhoto(name: string, index: number) {
+  const key = name.toLowerCase().replace(/[^a-z]/g, "");
+  if (key.includes("ewaste") || key.includes("electro")) {
+    return CATEGORY_IMAGE_URLS.ewaste || CATEGORY_IMAGE_URLS.fallback;
+  }
+  if (key.includes("glass")) {
+    return CATEGORY_IMAGE_URLS.glass || CATEGORY_IMAGE_URLS.fallback;
+  }
+  if (key.includes("metal") || key.includes("scrap")) {
+    return CATEGORY_IMAGE_URLS.metal || CATEGORY_IMAGE_URLS.fallback;
+  }
+  if (key.includes("organic") || key.includes("compost")) {
+    return CATEGORY_IMAGE_URLS.organic || CATEGORY_IMAGE_URLS.fallback;
+  }
+  if (key.includes("paper") || key.includes("cardboard")) {
+    return CATEGORY_IMAGE_URLS.paper || CATEGORY_IMAGE_URLS.fallback;
+  }
+  if (key.includes("plastic") || key.includes("pet")) {
+    return CATEGORY_IMAGE_URLS.plastic || CATEGORY_IMAGE_URLS.fallback;
+  }
+
+  const pool = [
+    CATEGORY_IMAGE_URLS.ewaste,
+    CATEGORY_IMAGE_URLS.glass,
+    CATEGORY_IMAGE_URLS.metal,
+    CATEGORY_IMAGE_URLS.organic,
+    CATEGORY_IMAGE_URLS.paper,
+    CATEGORY_IMAGE_URLS.plastic,
+  ].filter(Boolean);
+
+  return pool[index % pool.length] || CATEGORY_IMAGE_URLS.fallback;
+}
+
 function formatRate(category: {
   pricePerKg?: number;
   ratePerKg?: number;
@@ -16,12 +65,12 @@ function formatRate(category: {
   return `৳${rate}/kg`;
 }
 
-function CategoryThumb({ src, alt }: { src?: string; alt: string }) {
+function CategoryMedia({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-[#E4ECE7] text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+      <div className="flex h-full w-full items-center justify-center bg-[#18261C] text-xs font-semibold uppercase tracking-[0.16em] text-white/60">
         {alt}
       </div>
     );
@@ -33,116 +82,105 @@ function CategoryThumb({ src, alt }: { src?: string; alt: string }) {
       src={src}
       alt={alt}
       onError={() => setFailed(true)}
-      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+      className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.05]"
     />
   );
 }
 
 export default function CategoriesSection() {
   const { categories, loading, error } = useCategories();
+  const visible = categories.slice(0, 6);
 
   return (
-    <section className="bg-base-100 py-16 sm:py-20">
+    <section className="bg-white py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-col justify-between gap-4 border-b border-base-300/80 pb-6 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#E3E8DF] pb-7 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0F766E]">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#65A30D]">
               What we collect
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F241D] sm:text-4xl">
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#111C14] sm:text-4xl">
               Waste categories we accept
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-[#0F241D]/70">
+            <p className="mt-2 max-w-xl text-sm text-[#111C14]/70">
               Verified streams with per-kilogram rates visible before booking.
             </p>
           </div>
           <Link
             href="/waste-categories"
-            className="btn btn-outline btn-sm w-fit border-base-300 text-[#0F241D] hover:border-[#0F766E] hover:bg-[#F4F7F5]"
+            className="group inline-flex w-fit items-center gap-2 rounded-full border border-[#111C14] bg-[#111C14] px-4 py-2 text-sm font-semibold text-white transition hover:border-[#A3E635] hover:bg-[#A3E635] hover:text-[#111C14]"
           >
             View all categories
-            <ArrowUpRight className="h-4 w-4" />
+            <ArrowUpRight className="h-4 w-4 arrow-tilt" />
           </Link>
         </div>
 
         {loading ? (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="skeleton h-64 rounded-3xl border border-base-300"
+                className="skeleton h-80 rounded-3xl border border-[#1F3124] bg-[#111C14]"
               />
             ))}
           </div>
         ) : error ? (
-          <div className="mt-8 flex flex-col items-center rounded-3xl border border-base-300 bg-[#F4F7F5] px-6 py-12 text-center">
-            <ShieldAlert className="h-7 w-7 text-error" />
-            <p className="mt-3 text-sm font-semibold text-[#0F241D]">
+          <div className="mt-9 flex flex-col items-center rounded-3xl border border-[#1F3124] bg-[#111C14] px-6 py-12 text-center text-white">
+            <ShieldAlert className="h-7 w-7 text-[#A3E635]" />
+            <p className="mt-3 text-sm font-semibold">
               Could not load waste categories
             </p>
           </div>
-        ) : categories.length === 0 ? (
-          <div className="mt-8 flex flex-col items-center rounded-3xl border border-base-300 bg-[#F4F7F5] px-6 py-12 text-center">
-            <Layers className="h-7 w-7 text-[#0F766E]" />
-            <p className="mt-3 text-sm font-semibold text-[#0F241D]">
+        ) : visible.length === 0 ? (
+          <div className="mt-9 flex flex-col items-center rounded-3xl border border-[#1F3124] bg-[#111C14] px-6 py-12 text-center text-white">
+            <Layers className="h-7 w-7 text-[#A3E635]" />
+            <p className="mt-3 text-sm font-semibold">
               No active waste categories yet
             </p>
           </div>
         ) : (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.slice(0, 6).map((category, i) => {
+          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visible.map((category, i) => {
               const rateLabel = formatRate(category);
-              const isLead = i === 0;
+              const photoUrl = getCategoryPhoto(category.name, i);
 
               return (
-                <Reveal
-                  key={category._id}
-                  delay={i * 0.04}
-                  className={isLead ? "lg:col-span-2" : ""}
-                >
-                  <article
-                    className={`group flex h-full overflow-hidden rounded-3xl border border-base-300 transition hover:border-[#0F766E]/60 ${
-                      isLead
-                        ? "flex-col bg-[#0F241D] text-white sm:flex-row"
-                        : "flex-col bg-[#F4F7F5]/65 text-[#0F241D] hover:bg-base-100"
-                    }`}
-                  >
-                    <div
-                      className={`relative overflow-hidden ${
-                        isLead
-                          ? "h-48 sm:h-auto sm:w-2/5"
-                          : "h-40 w-full border-b border-base-300/70"
-                      }`}
-                    >
-                      <CategoryThumb src={category.image} alt={category.name} />
-                      {rateLabel && (
-                        <span className="absolute left-3 top-3 rounded-full bg-base-100/95 px-3 py-1 text-xs font-semibold tabular-nums text-[#0F241D]">
-                          {rateLabel}
-                        </span>
-                      )}
-                    </div>
+                <Reveal key={category._id} delay={i * 0.04} className="h-full">
+                  <article className="group flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#1F3124] bg-[#111C14] text-white transition duration-300 hover:-translate-y-1 hover:border-[#A3E635]/70 hover:shadow-[0_22px_48px_-22px_rgba(17,28,20,0.55)]">
+                    <div>
+                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#18261C]">
+                        <CategoryMedia src={photoUrl} alt={category.name} />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111C14]/55 via-transparent to-transparent" />
+                      </div>
 
-                    <div className="flex flex-1 flex-col justify-between p-6">
-                      <div>
-                        <h3 className="text-xl font-semibold tracking-tight">
+                      <div className="p-6 pb-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A3E635]">
+                            0{i + 1} · Stream
+                          </span>
+                          {rateLabel && (
+                            <span className="shrink-0 rounded-full bg-[#A3E635] px-3 py-0.5 text-xs font-bold tabular-nums text-[#111C14]">
+                              {rateLabel}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="mt-2.5 text-xl font-bold tracking-tight text-white">
                           {category.name}
                         </h3>
-                        <p
-                          className={`mt-2 line-clamp-3 text-sm leading-relaxed ${
-                            isLead ? "text-white/75" : "text-[#0F241D]/70"
-                          }`}
-                        >
+                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/75">
                           {category.description}
                         </p>
                       </div>
+                    </div>
+
+                    <div className="px-6 pb-6 pt-4">
                       <Link
                         href={`/waste-categories?open=${category._id}`}
-                        className={`mt-5 inline-flex items-center gap-1 text-sm font-semibold hover:underline ${
-                          isLead ? "text-[#5EEAD4]" : "text-[#0F766E]"
-                        }`}
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#A3E635] transition hover:text-white"
                       >
                         Learn more
-                        <ArrowUpRight className="h-4 w-4" />
+                        <ArrowUpRight className="h-4 w-4 arrow-tilt" />
                       </Link>
                     </div>
                   </article>
