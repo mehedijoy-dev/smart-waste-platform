@@ -1,25 +1,25 @@
-export default function SectionHeading({
-  eyebrow,
-  title,
-  subtitle,
+"use client";
+
+import { motion } from "motion/react";
+
+export default function Reveal({
+  children,
+  delay = 0,
+  className,
 }: {
-  eyebrow: string;
-  title: string;
-  subtitle?: string;
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
 }) {
   return (
-    <div className="mx-auto max-w-2xl text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0F766E]">
-        {eyebrow}
-      </p>
-      <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F241D] sm:text-4xl">
-        {title}
-      </h2>
-      {subtitle && (
-        <p className="mt-3 text-sm leading-relaxed text-[#0F241D]/70 sm:text-base">
-          {subtitle}
-        </p>
-      )}
-    </div>
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
   );
 }
