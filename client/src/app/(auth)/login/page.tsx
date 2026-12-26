@@ -209,8 +209,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid w-full overflow-hidden rounded-3xl border border-[#1F3124] bg-[#0B120D] text-white shadow-2xl md:grid-cols-2">
-      <div className="relative flex flex-col justify-between border-b border-[#1F3124] bg-[#0F1912] p-8 sm:p-11 md:border-r md:border-b-0">
+    <div className="mx-auto grid w-full max-w-md overflow-hidden rounded-3xl border border-[#1F3124] bg-[#0B120D] text-white shadow-2xl md:max-w-none md:grid-cols-2">
+      <div className="relative hidden flex-col justify-between border-r border-[#1F3124] bg-[#0F1912] p-8 md:flex sm:p-11">
         <div
           aria-hidden
           className="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rounded-full bg-[#A3E635]/10 blur-3xl"
@@ -234,7 +234,7 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <div className="flex flex-col justify-center bg-[#0D1510] p-8 sm:p-11">
+      <div className="flex flex-col justify-center bg-[#0D1510] p-6 sm:p-11">
         <h1 className="text-3xl font-extrabold tracking-tight text-white">
           Welcome back
         </h1>
