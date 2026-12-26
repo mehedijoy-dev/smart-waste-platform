@@ -185,19 +185,19 @@ export function WhyChooseUs() {
               return (
                 <Reveal key={item.title} delay={i * 0.04} className="h-full">
                   <article
-                    className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border p-6 transition duration-300 hover:-translate-y-1 ${
+                    className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border p-6 transition duration-300 hover:-translate-y-1 active:-translate-y-1 ${
                       isAccentTile
-                        ? "border-[#1F3124] bg-[#111C14] text-white hover:border-[#A3E635]/80"
-                        : "border-[#DCE4D7] bg-[#F7F9F5] text-[#111C14] hover:border-[#111C14]/35 hover:bg-white hover:shadow-[0_18px_40px_-24px_rgba(17,28,20,0.22)]"
+                        ? "border-[#1F3124] bg-[#111C14] text-white hover:border-[#A3E635]/80 active:border-[#A3E635]/80"
+                        : "border-[#DCE4D7] bg-[#F7F9F5] text-[#111C14] hover:border-[#111C14]/35 hover:bg-white hover:shadow-[0_18px_40px_-24px_rgba(17,28,20,0.22)] active:border-[#111C14]/35 active:bg-white"
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-3">
                         <span
-                          className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl transition duration-300 group-hover:scale-105 ${
+                          className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl transition duration-300 group-hover:scale-105 group-active:scale-105 ${
                             isAccentTile
                               ? "bg-[#A3E635] text-[#111C14]"
-                              : "bg-white text-[#111C14] ring-1 ring-[#DCE4D7] group-hover:bg-[#111C14] group-hover:text-[#A3E635]"
+                              : "bg-white text-[#111C14] ring-1 ring-[#DCE4D7] group-hover:bg-[#111C14] group-hover:text-[#A3E635] group-active:bg-[#111C14] group-active:text-[#A3E635]"
                           }`}
                         >
                           <item.icon size={20} />
@@ -227,10 +227,10 @@ export function WhyChooseUs() {
                     </div>
 
                     <div
-                      className={`mt-6 h-0.5 w-10 rounded-full transition-all duration-300 group-hover:w-full ${
+                      className={`mt-6 h-0.5 w-10 rounded-full transition-all duration-300 group-hover:w-full group-active:w-full ${
                         isAccentTile
                           ? "bg-[#A3E635]"
-                          : "bg-[#111C14]/15 group-hover:bg-[#A3E635]"
+                          : "bg-[#111C14]/15 group-hover:bg-[#A3E635] group-active:bg-[#A3E635]"
                       }`}
                     />
                   </article>
@@ -274,11 +274,11 @@ export function HowItWorks() {
         .orbit-ring {
           animation: orbitSpin 14s linear infinite;
         }
-        .step-float:hover {
+        .step-float:hover, .step-float:active {
           animation: floatCard 1.8s ease-in-out infinite;
         }
         @media (prefers-reduced-motion: reduce) {
-          .how-flow-bar, .orbit-ring, .step-float:hover { animation: none; }
+          .how-flow-bar, .orbit-ring, .step-float:hover, .step-float:active { animation: none; }
         }
       `}</style>
 
@@ -334,10 +334,10 @@ export function HowItWorks() {
                   <div className="step-float group relative flex h-full flex-col">
                     <div className="flex items-center justify-between gap-2">
                       <div
-                        className={`relative z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border-4 border-[#EEF3EA] text-xs font-bold tabular-nums transition duration-300 group-hover:scale-110 ${
+                        className={`relative z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border-4 border-[#EEF3EA] text-xs font-bold tabular-nums transition duration-300 group-hover:scale-110 group-active:scale-110 ${
                           isFinal
                             ? "bg-[#A3E635] text-[#111C14] shadow-[0_0_0_4px_rgba(163,230,53,0.28)]"
-                            : "bg-[#111C14] text-[#A3E635] group-hover:bg-[#A3E635] group-hover:text-[#111C14]"
+                            : "bg-[#111C14] text-[#A3E635] group-hover:bg-[#A3E635] group-hover:text-[#111C14] group-active:bg-[#A3E635] group-active:text-[#111C14]"
                         }`}
                       >
                         0{i + 1}
@@ -349,15 +349,15 @@ export function HowItWorks() {
                     </div>
 
                     <article
-                      className={`mt-4 flex flex-1 flex-col justify-between rounded-3xl border p-5 transition-all duration-300 group-hover:-translate-y-1.5 ${
+                      className={`mt-4 flex flex-1 flex-col justify-between rounded-3xl border p-5 transition-all duration-300 group-hover:-translate-y-1.5 group-active:-translate-y-1.5 ${
                         isFinal
                           ? "border-[#A3E635]/70 bg-[#111C14] text-white shadow-[0_18px_40px_-20px_rgba(163,230,53,0.38)]"
-                          : "border-[#1F3124] bg-[#111C14] text-white hover:border-[#A3E635]/75 hover:shadow-[0_18px_38px_-24px_rgba(17,28,20,0.6)]"
+                          : "border-[#1F3124] bg-[#111C14] text-white hover:border-[#A3E635]/75 hover:shadow-[0_18px_38px_-24px_rgba(17,28,20,0.6)] active:border-[#A3E635]/75"
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between">
-                          <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#A3E635]/15 text-[#A3E635] transition duration-300 group-hover:rotate-6 group-hover:bg-[#A3E635] group-hover:text-[#111C14]">
+                          <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#A3E635]/15 text-[#A3E635] transition duration-300 group-hover:rotate-6 group-hover:bg-[#A3E635] group-hover:text-[#111C14] group-active:rotate-6 group-active:bg-[#A3E635] group-active:text-[#111C14]">
                             <step.icon className="h-5 w-5" />
                           </span>
                           <span className="text-[11px] font-semibold text-white/40">
@@ -448,10 +448,10 @@ export function RecyclingAwareness() {
               </div>
               <Link
                 href="/waste-categories"
-                className="group inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#111C14] transition hover:bg-[#BEF264] sm:text-sm"
+                className="group inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] px-4 py-2 text-xs font-bold text-[#111C14] transition hover:bg-[#BEF264] active:bg-[#BEF264] sm:text-sm"
               >
                 Explore streams
-                <ArrowUpRight className="h-4 w-4 arrow-tilt" />
+                <ArrowUpRight className="h-4 w-4 arrow-tilt transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0.5 group-active:-translate-y-0.5" />
               </Link>
             </div>
           </div>
@@ -460,10 +460,10 @@ export function RecyclingAwareness() {
         <div className="grid gap-4 sm:grid-cols-3 lg:col-span-7">
           {tips.map((tip, i) => (
             <Reveal key={tip.title} delay={i * 0.07} className="h-full">
-              <article className="group flex h-full flex-col justify-between rounded-3xl border border-white/15 bg-[#16241A] p-5 transition duration-300 hover:-translate-y-1 hover:border-[#A3E635]/75 hover:shadow-[0_18px_40px_-24px_rgba(163,230,53,0.3)]">
+              <article className="group flex h-full flex-col justify-between rounded-3xl border border-white/15 bg-[#16241A] p-5 transition duration-300 hover:-translate-y-1 hover:border-[#A3E635]/75 hover:shadow-[0_18px_40px_-24px_rgba(163,230,53,0.3)] active:-translate-y-1 active:border-[#A3E635]/75">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#A3E635]/15 text-[#A3E635] transition duration-300 group-hover:bg-[#A3E635] group-hover:text-[#111C14]">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#A3E635]/15 text-[#A3E635] transition duration-300 group-hover:bg-[#A3E635] group-hover:text-[#111C14] group-active:bg-[#A3E635] group-active:text-[#111C14]">
                       <tip.icon className="h-5 w-5" />
                     </span>
                     <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#A3E635]">
@@ -513,10 +513,10 @@ export function SortingGuide() {
 
           <Link
             href="/waste-categories"
-            className="group inline-flex w-fit items-center gap-2 rounded-full bg-[#A3E635] px-4 py-2 text-sm font-semibold text-[#111C14] transition hover:bg-[#BEF264]"
+            className="group inline-flex w-fit items-center gap-2 rounded-full bg-[#A3E635] px-4 py-2 text-sm font-semibold text-[#111C14] transition hover:bg-[#BEF264] active:bg-[#BEF264]"
           >
             Check rates & rules
-            <ArrowUpRight className="h-4 w-4 arrow-tilt" />
+            <ArrowUpRight className="h-4 w-4 arrow-tilt transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0.5 group-active:-translate-y-0.5" />
           </Link>
         </div>
 
@@ -527,11 +527,11 @@ export function SortingGuide() {
             return (
               <Reveal key={bin.title} delay={i * 0.05} className="h-full">
                 <article
-                  className={`group flex h-full flex-col justify-between rounded-3xl border border-[#1F3124] bg-[#111C14] p-6 text-white transition duration-300 hover:-translate-y-1 hover:border-[#A3E635]/75 hover:shadow-[0_18px_40px_-24px_rgba(17,28,20,0.55)] ${bin.accent}`}
+                  className={`group flex h-full flex-col justify-between rounded-3xl border border-[#1F3124] bg-[#111C14] p-6 text-white transition duration-300 hover:-translate-y-1 hover:border-[#A3E635]/75 hover:shadow-[0_18px_40px_-24px_rgba(17,28,20,0.55)] active:-translate-y-1 active:border-[#A3E635]/75 ${bin.accent}`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#A3E635]/15 text-[#A3E635] transition duration-300 group-hover:bg-[#A3E635] group-hover:text-[#111C14]">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#A3E635]/15 text-[#A3E635] transition duration-300 group-hover:bg-[#A3E635] group-hover:text-[#111C14] group-active:bg-[#A3E635] group-active:text-[#111C14]">
                         <BinIcon className="h-5 w-5" />
                       </span>
                       <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#A3E635]">
@@ -552,7 +552,7 @@ export function SortingGuide() {
                     </p>
                   </div>
 
-                  <div className="mt-5 h-0.5 w-10 rounded-full bg-[#A3E635]/60 transition-all duration-300 group-hover:w-full group-hover:bg-[#A3E635]" />
+                  <div className="mt-5 h-0.5 w-10 rounded-full bg-[#A3E635]/60 transition-all duration-300 group-hover:w-full group-hover:bg-[#A3E635] group-active:w-full group-active:bg-[#A3E635]" />
                 </article>
               </Reveal>
             );
@@ -632,10 +632,10 @@ export function CtaBanner() {
           <RequestPickupButton className="group btn border-0 bg-[#A3E635] font-semibold text-[#111C14] hover:bg-[#BEF264]" />
           <Link
             href="/services"
-            className="group btn btn-outline border-white/25 text-white hover:border-[#A3E635] hover:bg-white/10"
+            className="group btn btn-outline border-white/25 text-white hover:border-[#A3E635] hover:bg-white/10 active:border-[#A3E635] active:bg-white/10"
           >
             Our services
-            <ArrowUpRight className="h-4 w-4 arrow-tilt" />
+            <ArrowUpRight className="h-4 w-4 arrow-tilt transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0.5 group-active:-translate-y-0.5" />
           </Link>
         </div>
       </div>
