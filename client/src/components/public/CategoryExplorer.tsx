@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
 import type { Category } from "@/lib/types";
 import { useCategories } from "@/lib/use-categories";
@@ -92,8 +92,105 @@ function CategoryImage({
       src={currentSrc}
       alt={alt}
       onError={handleError}
-      className={`${heightClass} w-full border-b border-white/10 object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]`}
+      className={`${heightClass} w-full border-b border-white/10 object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] group-active:scale-[1.04] group-[.is-focused]:scale-[1.04]`}
     />
+  );
+}
+
+function CategoryCard({
+  category,
+  idx,
+  onSelect,
+}: {
+  category: Category;
+  idx: number;
+  onSelect: (category: Category) => void;
+}) {
+  const cardRef = useRef<HTMLElement | null>(null);
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const isTouchDevice =
+      window.matchMedia?.("(hover: none), (pointer: coarse)").matches ?? false;
+    if (!isTouchDevice) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setFocused(entry.isIntersecting && entry.intersectionRatio >= 0.65);
+        }
+      },
+      { threshold: [0, 0.65, 1] },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <article
+      ref={cardRef}
+      onTouchStart={() => setFocused(true)}
+      onTouchEnd={() => {
+        window.setTimeout(() => setFocused(false), 600);
+      }}
+      className={`group flex flex-col overflow-hidden rounded-3xl border border-[#1F3124] bg-[#111C14] text-white transition-all duration-300 hover:-translate-y-1 hover:border-[#A3E635]/70 hover:shadow-[0_22px_48px_-22px_rgba(17,28,20,0.55)] active:-translate-y-1 active:border-[#A3E635]/70 active:shadow-[0_22px_48px_-22px_rgba(17,28,20,0.55)] ${
+        focused
+          ? "is-focused -translate-y-1 border-[#A3E635]/70 shadow-[0_22px_48px_-22px_rgba(17,28,20,0.55)]"
+          : ""
+      }`}
+    >
+      <div className="relative overflow-hidden bg-[#18261C]">
+        <CategoryImage
+          src={getCategoryPhoto(category.name, idx)}
+          alt={category.name}
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111C14]/55 via-transparent to-transparent" />
+      </div>
+
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-xl font-bold tracking-tight text-white">
+            {category.name}
+          </h2>
+          <span className="whitespace-nowrap rounded-full bg-[#A3E635] px-3 py-1 text-xs font-bold tabular-nums text-[#111C14]">
+            ৳{category.pricePerKg}/kg
+          </span>
+        </div>
+
+        <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-white/75">
+          {category.description}
+        </p>
+
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {category.acceptedExamples.slice(0, 4).map((example) => (
+            <span
+              key={example}
+              className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-xs font-medium text-white/85"
+            >
+              {example}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-auto flex items-center gap-2.5 pt-6">
+          <button
+            type="button"
+            className="group btn btn-sm flex-1 rounded-full border border-white/20 bg-transparent font-semibold text-white hover:border-[#A3E635] hover:bg-white/10 active:border-[#A3E635] active:bg-white/10"
+            onClick={() => onSelect(category)}
+          >
+            View details
+          </button>
+          <RequestPickupButton className="group btn btn-sm flex-1 rounded-full border-0 bg-[#A3E635] font-semibold text-[#111C14] hover:bg-[#BEF264] active:bg-[#BEF264]">
+            Request Pickup
+            <ArrowRight className="h-3.5 w-3.5 arrow-tilt transition-transform duration-300 group-hover:translate-x-0.5 group-active:translate-x-0.5 group-[.is-focused]:translate-x-0.5" />
+          </RequestPickupButton>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -159,58 +256,12 @@ export default function CategoryExplorer() {
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((category, idx) => (
-            <article
+            <CategoryCard
               key={category._id}
-              className="group flex flex-col overflow-hidden rounded-3xl border border-[#1F3124] bg-[#111C14] text-white transition-all duration-300 hover:-translate-y-1 hover:border-[#A3E635]/70 hover:shadow-[0_22px_48px_-22px_rgba(17,28,20,0.55)]"
-            >
-              <div className="relative overflow-hidden bg-[#18261C]">
-                <CategoryImage
-                  src={getCategoryPhoto(category.name, idx)}
-                  alt={category.name}
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111C14]/55 via-transparent to-transparent" />
-              </div>
-
-              <div className="flex flex-1 flex-col p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <h2 className="text-xl font-bold tracking-tight text-white">
-                    {category.name}
-                  </h2>
-                  <span className="whitespace-nowrap rounded-full bg-[#A3E635] px-3 py-1 text-xs font-bold tabular-nums text-[#111C14]">
-                    ৳{category.pricePerKg}/kg
-                  </span>
-                </div>
-
-                <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-white/75">
-                  {category.description}
-                </p>
-
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {category.acceptedExamples.slice(0, 4).map((example) => (
-                    <span
-                      key={example}
-                      className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-xs font-medium text-white/85"
-                    >
-                      {example}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="mt-auto flex items-center gap-2.5 pt-6">
-                  <button
-                    type="button"
-                    className="group btn btn-sm flex-1 rounded-full border border-white/20 bg-transparent font-semibold text-white hover:border-[#A3E635] hover:bg-white/10"
-                    onClick={() => setManualSelected(category)}
-                  >
-                    View details
-                  </button>
-                  <RequestPickupButton className="group btn btn-sm flex-1 rounded-full border-0 bg-[#A3E635] font-semibold text-[#111C14] hover:bg-[#BEF264]">
-                    Request Pickup
-                    <ArrowRight className="h-3.5 w-3.5 arrow-tilt" />
-                  </RequestPickupButton>
-                </div>
-              </div>
-            </article>
+              category={category}
+              idx={idx}
+              onSelect={(cat) => setManualSelected(cat)}
+            />
           ))}
         </div>
       )}
