@@ -37,7 +37,7 @@ export default function RootLayout({
       data-theme="ecocollect"
       className={`${inter.variable} ${spaceGrotesk.variable} scroll-smooth`}
     >
-      <body className="min-h-screen bg-base-100 font-sans text-base-content antialiased selection:bg-primary/30 selection:text-base-content">
+      <body className="min-h-dvh overflow-x-clip bg-base-100 font-sans text-base-content antialiased selection:bg-primary/30 selection:text-base-content">
         {children}
         <Toaster
           position="top-right"
