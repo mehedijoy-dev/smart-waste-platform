@@ -1,9 +1,8 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, Recycle, ShieldCheck, Star } from "lucide-react";
 import RequestPickupButton from "./RequestPickupButton";
 
@@ -14,19 +13,12 @@ const FALLBACK_HERO_IMAGE =
 
 export default function HeroSection() {
   const router = useRouter();
-  const sectionRef = useRef<HTMLElement>(null);
   const [imgSrc, setImgSrc] = useState(PRIMARY_HERO_IMAGE);
   const [imgFailed, setImgFailed] = useState(false);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [wasteType, setWasteType] = useState("plastic");
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-  const scrollScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
 
   function handleImageError() {
     if (imgSrc === PRIMARY_HERO_IMAGE) {
@@ -47,33 +39,20 @@ export default function HeroSection() {
   }
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative flex min-h-[640px] w-full items-center overflow-hidden bg-[#091310] py-12 text-white sm:py-16"
-    >
+    <section className="relative flex min-h-[640px] w-full items-center overflow-hidden bg-[#091310] py-12 text-white sm:py-16">
       {/* Full-bleed recycling background with explicit full dimensions */}
-      <motion.div
-        style={{ scale: scrollScale }}
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-      >
+      <div className="pointer-events-none absolute inset-0 z-0 h-full w-full">
         {!imgFailed ? (
-          <motion.img
+          <img
             src={imgSrc}
             alt="Waste sorting and recycling facility"
             onError={handleImageError}
-            initial={{ scale: 1.02 }}
-            animate={{ scale: [1.02, 1.1, 1.02] }}
-            transition={{
-              duration: 20,
-              repeat: Number.POSITIVE_INFINITY,
-              ease: "easeInOut",
-            }}
             className="h-full w-full object-cover object-center"
           />
         ) : (
           <div className="h-full w-full bg-[radial-gradient(circle_at_35%_35%,#0f766e_0%,#091310_72%)]" />
         )}
-      </motion.div>
+      </div>
 
       {/* Balanced dark scrim so image stays clearly visible */}
       <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#091310]/85 via-[#091310]/55 to-[#091310]/40" />
