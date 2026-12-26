@@ -8,9 +8,9 @@ import { ArrowRight, Recycle, ShieldCheck, Star } from "lucide-react";
 import RequestPickupButton from "./RequestPickupButton";
 
 const PRIMARY_HERO_IMAGE =
-  "https://images.unsplash.com/photo-1618477461853-cf6ed80faba5?auto=format&fit=crop&w=1920&q=80";
+  "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=1920&q=80";
 const FALLBACK_HERO_IMAGE =
-  "https://images.unsplash.com/photo-1595278069441-2cf29f8005a4?auto=format&fit=crop&w=1920&q=80";
+  "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?auto=format&fit=crop&w=1920&q=80";
 
 export default function HeroSection() {
   const router = useRouter();
@@ -51,7 +51,7 @@ export default function HeroSection() {
       ref={sectionRef}
       className="relative flex min-h-[640px] w-full items-center overflow-hidden bg-[#091310] py-12 text-white sm:py-16"
     >
-      {/* Full-bleed waste collection team background with zoom + scroll scale */}
+      {/* Full-bleed recycling background with explicit full dimensions */}
       <motion.div
         style={{ scale: scrollScale }}
         className="pointer-events-none absolute inset-0 z-0 h-full w-full"
@@ -59,10 +59,10 @@ export default function HeroSection() {
         {!imgFailed ? (
           <motion.img
             src={imgSrc}
-            alt="EcoCollect operators collecting and sorting recyclable waste"
+            alt="Waste sorting and recycling facility"
             onError={handleImageError}
             initial={{ scale: 1.02 }}
-            animate={{ scale: [1.02, 1.09, 1.02] }}
+            animate={{ scale: [1.02, 1.1, 1.02] }}
             transition={{
               duration: 20,
               repeat: Number.POSITIVE_INFINITY,
@@ -75,8 +75,8 @@ export default function HeroSection() {
         )}
       </motion.div>
 
-      {/* Balanced dark scrim so people & action stay visible */}
-      <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#091310]/88 via-[#091310]/55 to-[#091310]/45" />
+      {/* Balanced dark scrim so image stays clearly visible */}
+      <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#091310]/85 via-[#091310]/55 to-[#091310]/40" />
 
       <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
         {/* Left column */}
@@ -86,7 +86,7 @@ export default function HeroSection() {
             Verified doorstep pickup & recycling
           </div>
 
-          <h1 className="mt-5 text-4xl font-bold leading-[1.04] tracking-tight text-white drop-shadow-sm sm:text-6xl lg:text-[4.15rem]">
+          <h1 className="mt-5 font-serif text-4xl font-bold leading-[1.04] tracking-tight text-white drop-shadow-sm sm:text-6xl lg:text-[4.15rem]">
             Make your{" "}
             <span className="italic font-bold text-primary">waste pay</span> for
             itself
@@ -154,7 +154,7 @@ export default function HeroSection() {
             onSubmit={handleEstimateSubmit}
             className="rounded-[26px] bg-white p-6 text-[#111c14] shadow-2xl sm:p-7"
           >
-            <h2 className="text-2xl font-bold leading-snug text-[#111c14]">
+            <h2 className="font-serif text-2xl font-bold leading-snug text-[#111c14]">
               Check per-kg pickup rates
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#111c14]/65">
