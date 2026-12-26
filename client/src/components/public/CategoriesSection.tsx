@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Layers, ShieldAlert } from "lucide-react";
 import { useCategories } from "@/lib/use-categories";
@@ -82,8 +82,102 @@ function CategoryMedia({ src, alt }: { src: string; alt: string }) {
       src={src}
       alt={alt}
       onError={() => setFailed(true)}
-      className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.05]"
+      className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.05] group-active:scale-[1.05] group-[.is-focused]:scale-[1.05]"
     />
+  );
+}
+
+function CategoryCard({
+  category,
+  index,
+  rateLabel,
+  photoUrl,
+}: {
+  category: {
+    _id: string;
+    name: string;
+    description: string;
+  };
+  index: number;
+  rateLabel: string | null;
+  photoUrl: string;
+}) {
+  const cardRef = useRef<HTMLElement | null>(null);
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const isTouchDevice =
+      window.matchMedia?.("(hover: none), (pointer: coarse)").matches ?? false;
+    if (!isTouchDevice) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setFocused(entry.isIntersecting && entry.intersectionRatio >= 0.65);
+        }
+      },
+      { threshold: [0, 0.65, 1] },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <Reveal key={category._id} delay={index * 0.04} className="h-full">
+      <article
+        ref={cardRef}
+        onTouchStart={() => setFocused(true)}
+        onTouchEnd={() => {
+          window.setTimeout(() => setFocused(false), 600);
+        }}
+        className={`group flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#1F3124] bg-[#111C14] text-white transition duration-300 hover:-translate-y-1 hover:border-[#A3E635]/70 hover:shadow-[0_22px_48px_-22px_rgba(17,28,20,0.55)] active:-translate-y-1 active:border-[#A3E635]/70 active:shadow-[0_22px_48px_-22px_rgba(17,28,20,0.55)] ${
+          focused
+            ? "is-focused -translate-y-1 border-[#A3E635]/70 shadow-[0_22px_48px_-22px_rgba(17,28,20,0.55)]"
+            : ""
+        }`}
+      >
+        <div>
+          <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#18261C]">
+            <CategoryMedia src={photoUrl} alt={category.name} />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111C14]/55 via-transparent to-transparent" />
+          </div>
+
+          <div className="p-6 pb-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A3E635]">
+                0{index + 1} · Stream
+              </span>
+              {rateLabel && (
+                <span className="shrink-0 rounded-full bg-[#A3E635] px-3 py-0.5 text-xs font-bold tabular-nums text-[#111C14]">
+                  {rateLabel}
+                </span>
+              )}
+            </div>
+
+            <h3 className="mt-2.5 text-xl font-bold tracking-tight text-white">
+              {category.name}
+            </h3>
+            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/75">
+              {category.description}
+            </p>
+          </div>
+        </div>
+
+        <div className="px-6 pb-6 pt-4">
+          <Link
+            href={`/waste-categories?open=${category._id}`}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#A3E635] transition hover:text-white active:text-white group-[.is-focused]:text-white"
+          >
+            Learn more
+            <ArrowUpRight className="h-4 w-4 arrow-tilt transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0.5 group-active:-translate-y-0.5 group-[.is-focused]:translate-x-0.5 group-[.is-focused]:translate-y-0.5" />
+          </Link>
+        </div>
+      </article>
+    </Reveal>
   );
 }
 
@@ -116,10 +210,10 @@ export default function CategoriesSection() {
             )}
             <Link
               href="/waste-categories"
-              className="group inline-flex w-fit items-center gap-2 rounded-full bg-[#A3E635] px-4 py-2 text-sm font-semibold text-[#111C14] transition hover:bg-[#BEF264]"
+              className="group inline-flex w-fit items-center gap-2 rounded-full bg-[#A3E635] px-4 py-2 text-sm font-semibold text-[#111C14] transition hover:bg-[#BEF264] active:bg-[#BEF264]"
             >
               View all categories
-              <ArrowUpRight className="h-4 w-4 arrow-tilt" />
+              <ArrowUpRight className="h-4 w-4 arrow-tilt transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0.5 group-active:-translate-y-0.5" />
             </Link>
           </div>
         </div>
@@ -154,46 +248,13 @@ export default function CategoriesSection() {
               const photoUrl = getCategoryPhoto(category.name, i);
 
               return (
-                <Reveal key={category._id} delay={i * 0.04} className="h-full">
-                  <article className="group flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#1F3124] bg-[#111C14] text-white transition duration-300 hover:-translate-y-1 hover:border-[#A3E635]/70 hover:shadow-[0_22px_48px_-22px_rgba(17,28,20,0.55)]">
-                    <div>
-                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#18261C]">
-                        <CategoryMedia src={photoUrl} alt={category.name} />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111C14]/55 via-transparent to-transparent" />
-                      </div>
-
-                      <div className="p-6 pb-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A3E635]">
-                            0{i + 1} · Stream
-                          </span>
-                          {rateLabel && (
-                            <span className="shrink-0 rounded-full bg-[#A3E635] px-3 py-0.5 text-xs font-bold tabular-nums text-[#111C14]">
-                              {rateLabel}
-                            </span>
-                          )}
-                        </div>
-
-                        <h3 className="mt-2.5 text-xl font-bold tracking-tight text-white">
-                          {category.name}
-                        </h3>
-                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/75">
-                          {category.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="px-6 pb-6 pt-4">
-                      <Link
-                        href={`/waste-categories?open=${category._id}`}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#A3E635] transition hover:text-white"
-                      >
-                        Learn more
-                        <ArrowUpRight className="h-4 w-4 arrow-tilt" />
-                      </Link>
-                    </div>
-                  </article>
-                </Reveal>
+                <CategoryCard
+                  key={category._id}
+                  category={category}
+                  index={i}
+                  rateLabel={rateLabel}
+                  photoUrl={photoUrl}
+                />
               );
             })}
           </div>
