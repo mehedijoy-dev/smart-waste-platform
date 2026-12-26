@@ -24,7 +24,7 @@ export default function LegalPage({
             </span>
           </div>
 
-          <h1 className="relative mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h1 className="relative mt-4 break-words text-3xl font-bold tracking-tight text-white sm:text-4xl">
             {title}
           </h1>
           <p className="relative mt-2 max-w-2xl text-sm leading-relaxed text-white/70">
@@ -38,17 +38,17 @@ export default function LegalPage({
           {sections.map((section, idx) => (
             <section
               key={section.heading}
-              className="rounded-3xl border border-[#DCE4D7] bg-white p-6 transition hover:border-[#111C14]/30 sm:p-7"
+              className="rounded-3xl border border-[#DCE4D7] bg-white p-6 transition duration-200 hover:-translate-y-0.5 hover:border-[#111C14]/30 active:-translate-y-0.5 active:border-[#111C14]/30 sm:p-7"
             >
               <div className="flex items-start gap-4">
                 <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#111C14] text-xs font-bold tabular-nums text-[#A3E635]">
                   {String(idx + 1).padStart(2, "0")}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-lg font-bold tracking-tight text-[#111C14]">
+                  <h2 className="break-words text-lg font-bold tracking-tight text-[#111C14]">
                     {section.heading}
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#111C14]/75 sm:text-[15px]">
+                  <p className="mt-2 break-words text-sm leading-relaxed text-[#111C14]/75 sm:text-[15px]">
                     {section.body}
                   </p>
                 </div>
@@ -63,14 +63,20 @@ export default function LegalPage({
           <div className="flex flex-wrap items-center gap-4 font-semibold text-[#111C14]">
             <Link
               href="/waste-categories"
-              className="transition hover:text-[#3F6212]"
+              className="whitespace-nowrap transition hover:text-[#3F6212] active:text-[#3F6212]"
             >
               Categories
             </Link>
-            <Link href="/services" className="transition hover:text-[#3F6212]">
+            <Link
+              href="/services"
+              className="whitespace-nowrap transition hover:text-[#3F6212] active:text-[#3F6212]"
+            >
               Services
             </Link>
-            <Link href="/" className="transition hover:text-[#3F6212]">
+            <Link
+              href="/"
+              className="whitespace-nowrap transition hover:text-[#3F6212] active:text-[#3F6212]"
+            >
               Back to Home
             </Link>
           </div>
