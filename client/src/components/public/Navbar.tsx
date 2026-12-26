@@ -61,9 +61,9 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#091310]/85 text-white backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         {/* Left: Mobile menu + Brand */}
-        <div className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2.5">
+        <div className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2.5 lg:justify-self-start">
           <div className="dropdown lg:hidden">
             <div
               tabIndex={0}
@@ -108,7 +108,7 @@ export default function Navbar() {
         </div>
 
         {/* Center: Desktop nav links */}
-        <nav className="hidden items-center lg:flex">
+        <nav className="hidden items-center lg:flex lg:justify-self-center">
           <ul className="flex items-center gap-1">
             {LINKS.map((link) => (
               <li key={link.href}>
@@ -128,7 +128,7 @@ export default function Navbar() {
         </nav>
 
         {/* Right: Search + Auth */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:justify-self-end">
           <Link
             href="/waste-categories"
             aria-label="Search waste categories"
