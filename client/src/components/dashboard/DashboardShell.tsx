@@ -14,8 +14,8 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useRef } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { NotificationBell } from "@/components/NotificationBell";
 import { authClient } from "@/lib/auth-client";
 
@@ -95,7 +95,6 @@ interface Props {
 
 export default function DashboardShell({ role, user, children }: Props) {
   const pathname = usePathname();
-  const router = useRouter();
   const drawerRef = useRef<HTMLInputElement>(null);
 
   const isActive = (item: NavItem) =>
@@ -105,11 +104,20 @@ export default function DashboardShell({ role, user, children }: Props) {
 
   function closeDrawer() {
     if (drawerRef.current) drawerRef.current.checked = false;
+    const active = document.activeElement as HTMLElement | null;
+    if (active?.closest(".dropdown")) {
+      active.blur();
+    }
   }
 
+  useEffect(() => {
+    closeDrawer();
+  }, [pathname]);
+
   function logout() {
+    closeDrawer();
     authClient.signOut({
-      fetchOptions: { onSuccess: () => router.push("/login") },
+      fetchOptions: { onSuccess: () => window.location.assign("/login") },
     });
   }
 
@@ -122,7 +130,7 @@ export default function DashboardShell({ role, user, children }: Props) {
         ref={drawerRef}
       />
 
-      <div className="drawer-content flex min-h-screen flex-col bg-base-200">
+      <div className="drawer-content flex min-h-dvh flex-col bg-base-200">
         <header className="navbar sticky top-0 z-20 border-b border-base-300 bg-base-100 px-4">
           <div className="flex-none lg:hidden">
             <label
@@ -164,12 +172,12 @@ export default function DashboardShell({ role, user, children }: Props) {
                   <span className="block text-xs opacity-70">{user.email}</span>
                 </li>
                 <li>
-                  <Link href={PROFILE_HREF[role]}>
+                  <Link href={PROFILE_HREF[role]} onClick={closeDrawer}>
                     <User size={16} /> Profile
                   </Link>
                 </li>
                 <li>
-                  <button onClick={logout}>
+                  <button type="button" onClick={logout}>
                     <LogOut size={16} /> Logout
                   </button>
                 </li>
@@ -190,6 +198,7 @@ export default function DashboardShell({ role, user, children }: Props) {
         <aside className="flex min-h-full w-64 flex-col bg-secondary p-4 text-secondary-content">
           <Link
             href="/"
+            onClick={closeDrawer}
             className="mb-6 flex items-center gap-2 px-2 text-xl font-bold"
           >
             <Recycle className="text-accent" /> EcoCollect
