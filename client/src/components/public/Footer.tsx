@@ -19,7 +19,7 @@ function SocialLink({
       target="_blank"
       rel="noreferrer"
       aria-label={label}
-      className="rounded-full border border-white/15 bg-white/5 p-2.5 text-white/80 transition hover:-translate-y-0.5 hover:border-[#A3E635] hover:bg-[#A3E635] hover:text-[#111C14]"
+      className="rounded-full border border-white/15 bg-white/5 p-2.5 text-white/80 transition duration-200 hover:-translate-y-0.5 hover:border-[#A3E635] hover:bg-[#A3E635] hover:text-[#111C14] active:-translate-y-0.5 active:border-[#A3E635] active:bg-[#A3E635] active:text-[#111C14]"
     >
       {children}
     </a>
@@ -46,7 +46,7 @@ export default function Footer() {
 
       <div className="relative mx-auto grid max-w-7xl gap-7 px-4 py-10 sm:grid-cols-2 sm:gap-10 sm:px-6 sm:py-14 lg:grid-cols-12">
         {/* Brand & Socials */}
-        <div className="border-b border-white/10 pb-6 lg:col-span-4 lg:border-b-0 lg:pb-0 lg:pr-6">
+        <div className="border-b border-white/10 pb-6 sm:col-span-2 lg:col-span-4 lg:border-b-0 lg:pb-0 lg:pr-6">
           <Link
             href="/"
             className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-white"
@@ -94,7 +94,7 @@ export default function Footer() {
         </div>
 
         {/* Links + Categories (2-col on mobile for compact stacking) */}
-        <div className="grid grid-cols-2 gap-6 border-b border-white/10 pb-6 sm:col-span-1 lg:col-span-5 lg:border-b-0 lg:pb-0">
+        <div className="grid grid-cols-2 gap-6 border-b border-white/10 pb-6 sm:col-span-1 sm:border-b-0 sm:pb-0 lg:col-span-5">
           <div>
             <h3 className="mb-3.5 text-xs font-bold uppercase tracking-[0.2em] text-[#A3E635]">
               Quick links
@@ -111,7 +111,7 @@ export default function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="transition hover:text-[#A3E635]"
+                    className="transition hover:text-[#A3E635] active:text-[#A3E635]"
                   >
                     {item.label}
                   </Link>
@@ -129,7 +129,7 @@ export default function Footer() {
                 <li key={category._id}>
                   <Link
                     href={`/waste-categories?open=${category._id}`}
-                    className="transition hover:text-[#A3E635]"
+                    className="transition hover:text-[#A3E635] active:text-[#A3E635]"
                   >
                     {category.name}
                   </Link>
@@ -139,7 +139,7 @@ export default function Footer() {
                 <li>
                   <Link
                     href="/waste-categories"
-                    className="transition hover:text-[#A3E635]"
+                    className="transition hover:text-[#A3E635] active:text-[#A3E635]"
                   >
                     View all categories
                   </Link>
@@ -150,7 +150,7 @@ export default function Footer() {
         </div>
 
         {/* Contact Card */}
-        <div className="lg:col-span-3">
+        <div className="sm:col-span-1 lg:col-span-3">
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
             <h3 className="mb-3.5 text-xs font-bold uppercase tracking-[0.2em] text-[#A3E635]">
               Contact
@@ -162,11 +162,21 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail size={16} className="shrink-0 text-[#A3E635]" />
-                <span className="break-all">support@ecocollect.com</span>
+                <a
+                  href="mailto:support@ecocollect.com"
+                  className="break-all transition hover:text-[#A3E635] active:text-[#A3E635]"
+                >
+                  support@ecocollect.com
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone size={16} className="shrink-0 text-[#A3E635]" />
-                <span>+880 1700-000000</span>
+                <a
+                  href="tel:+8801700000000"
+                  className="transition hover:text-[#A3E635] active:text-[#A3E635]"
+                >
+                  +880 1700-000000
+                </a>
               </li>
             </ul>
           </div>
@@ -177,10 +187,16 @@ export default function Footer() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2.5 px-4 py-4 text-center text-xs text-white/65 sm:flex-row sm:px-6 sm:py-5 sm:text-left sm:text-sm">
           <p>© 2026 EcoCollect. All rights reserved.</p>
           <div className="flex gap-5">
-            <Link href="/privacy" className="transition hover:text-[#A3E635]">
+            <Link
+              href="/privacy"
+              className="transition hover:text-[#A3E635] active:text-[#A3E635]"
+            >
               Privacy Policy
             </Link>
-            <Link href="/terms" className="transition hover:text-[#A3E635]">
+            <Link
+              href="/terms"
+              className="transition hover:text-[#A3E635] active:text-[#A3E635]"
+            >
               Terms and Conditions
             </Link>
           </div>
