@@ -33,6 +33,14 @@ export default function Navbar() {
   const role: keyof typeof DASHBOARD =
     rawRole === "operator" || rawRole === "admin" ? rawRole : "customer";
 
+  const userInitial = (
+    session?.user.name?.trim() ||
+    session?.user.email?.trim() ||
+    "U"
+  )
+    .charAt(0)
+    .toUpperCase();
+
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -44,20 +52,21 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#091310]/85 text-white backdrop-blur-md">
-      <div className="navbar mx-auto max-w-7xl px-4 py-2.5 sm:px-6">
-        <div className="navbar-start">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+        {/* Left: Mobile menu + Brand */}
+        <div className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2.5">
           <div className="dropdown lg:hidden">
             <div
               tabIndex={0}
               role="button"
-              className="btn btn-ghost btn-square text-white"
+              className="btn btn-ghost btn-square h-9 w-9 min-h-0 text-white"
               aria-label="Open menu"
             >
-              <Menu size={21} />
+              <Menu size={20} />
             </div>
             <ul
               tabIndex={0}
-              className="menu dropdown-content z-50 mt-3 w-56 rounded-2xl border border-white/15 bg-[#111c14] p-2 text-white shadow-xl"
+              className="menu dropdown-content z-50 mt-3 w-60 rounded-2xl border border-white/15 bg-[#111c14] p-2 text-white shadow-xl"
             >
               {LINKS.map((link) => (
                 <li key={link.href}>
@@ -76,25 +85,29 @@ export default function Navbar() {
             </ul>
           </div>
 
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-content">
-              <Recycle size={19} />
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2 whitespace-nowrap sm:gap-2.5"
+          >
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-content sm:h-9 sm:w-9">
+              <Recycle size={18} />
             </span>
-            <span className="text-lg font-bold tracking-tight text-white sm:text-xl">
+            <span className="text-base font-bold tracking-tight text-white sm:text-xl">
               Eco<span className="text-primary">Collect</span>
             </span>
           </Link>
         </div>
 
-        <nav className="navbar-center hidden lg:flex">
+        {/* Center: Desktop nav links */}
+        <nav className="hidden items-center lg:flex">
           <ul className="flex items-center gap-1">
             {LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className={`inline-flex rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+                  className={`inline-flex whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
                     isActive(link.href)
-                      ? "text-primary font-semibold"
+                      ? "font-semibold text-primary"
                       : "text-white/80 hover:text-white"
                   }`}
                 >
@@ -105,7 +118,8 @@ export default function Navbar() {
           </ul>
         </nav>
 
-        <div className="navbar-end gap-2">
+        {/* Right: Search + Auth */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Link
             href="/waste-categories"
             aria-label="Search waste categories"
@@ -115,28 +129,31 @@ export default function Navbar() {
           </Link>
 
           {isPending ? (
-            <div className="skeleton h-10 w-28 rounded-full bg-white/15" />
+            <div className="skeleton h-9 w-24 rounded-full bg-white/15 sm:h-10 sm:w-28" />
           ) : !session ? (
             <>
               <Link
                 href="/login"
-                className="hidden rounded-full border border-white/25 bg-white px-4 py-2 text-xs font-semibold text-[#111c14] transition hover:bg-white/90 sm:inline-flex"
+                className="inline-flex h-9 items-center whitespace-nowrap rounded-full border border-white/25 bg-white px-3 text-xs font-semibold text-[#111c14] transition hover:bg-white/90 sm:h-10 sm:px-5 sm:text-sm"
               >
                 Login
               </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-content transition hover:bg-accent hover:text-accent-content sm:text-sm"
+                className="inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-primary px-3 text-xs font-semibold text-primary-content transition hover:bg-accent hover:text-accent-content sm:h-10 sm:gap-1.5 sm:px-5 sm:text-sm"
               >
-                Register
-                <ArrowRight size={15} />
+                <span>Register</span>
+                <ArrowRight
+                  size={14}
+                  className="shrink-0 sm:h-[15px] sm:w-[15px]"
+                />
               </Link>
             </>
           ) : (
             <>
               <Link
                 href={DASHBOARD[role]}
-                className="hidden rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111c14] transition hover:bg-primary sm:inline-flex"
+                className="hidden h-10 items-center whitespace-nowrap rounded-full bg-white px-4 text-xs font-semibold text-[#111c14] transition hover:bg-primary sm:inline-flex"
               >
                 Dashboard
               </Link>
@@ -144,7 +161,7 @@ export default function Navbar() {
                 <div
                   tabIndex={0}
                   role="button"
-                  className="btn btn-ghost btn-circle avatar avatar-placeholder border border-white/20"
+                  className="btn btn-ghost btn-circle avatar avatar-placeholder h-10 w-10 min-h-0 border border-white/20"
                 >
                   {session.user.image ? (
                     <div className="w-10 rounded-full">
@@ -153,7 +170,7 @@ export default function Navbar() {
                     </div>
                   ) : (
                     <div className="w-10 rounded-full bg-primary text-sm font-bold text-primary-content">
-                      <span>{session.user.name.charAt(0).toUpperCase()}</span>
+                      <span>{userInitial}</span>
                     </div>
                   )}
                 </div>
