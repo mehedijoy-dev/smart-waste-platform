@@ -24,7 +24,8 @@ export default function ChatWidget() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (!open) return;
+    bottomRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
   }, [messages, loading, open]);
 
   async function send(text: string) {
@@ -78,6 +79,7 @@ export default function ChatWidget() {
   if (!open) {
     return (
       <button
+        type="button"
         onClick={() => setOpen(true)}
         aria-label="Open waste assistant"
         className="btn btn-primary btn-circle fixed bottom-4 right-4 z-50 h-14 w-14 shadow-lg"
@@ -88,12 +90,13 @@ export default function ChatWidget() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex h-[32rem] max-h-[80vh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-2xl sm:w-96">
+    <div className="fixed bottom-4 right-4 z-50 flex h-[32rem] max-h-[80dvh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-2xl sm:w-96">
       <div className="flex items-center justify-between bg-primary px-4 py-3 text-primary-content">
         <div className="flex items-center gap-2 font-semibold">
           <Bot size={20} /> Waste assistant
         </div>
         <button
+          type="button"
           onClick={() => setOpen(false)}
           aria-label="Close"
           className="btn btn-ghost btn-sm btn-square"
@@ -102,7 +105,7 @@ export default function ChatWidget() {
         </button>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto bg-base-200 p-3">
+      <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain bg-base-200 p-3">
         <div className="max-w-[85%] rounded-box bg-base-100 px-3 py-2 text-sm shadow-sm">
           Hi! I can help with recycling, waste categories and how to request a
           pickup. What would you like to know?
@@ -112,6 +115,7 @@ export default function ChatWidget() {
           <div className="flex flex-wrap gap-2">
             {SUGGESTIONS.map((suggestion) => (
               <button
+                type="button"
                 key={suggestion}
                 onClick={() => send(suggestion)}
                 className="btn btn-outline btn-xs h-auto whitespace-normal py-1 text-left"
@@ -164,6 +168,7 @@ export default function ChatWidget() {
           }}
         />
         <button
+          type="button"
           className="btn btn-primary btn-sm btn-square"
           disabled={loading || !input.trim()}
           onClick={() => send(input)}

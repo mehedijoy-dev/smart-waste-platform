@@ -193,7 +193,8 @@ export default function LoginPage() {
       return;
     }
     toast.success("Logged in successfully");
-    router.push("/auth-redirect");
+    router.refresh();
+    window.location.assign("/auth-redirect");
   }
 
   async function handleGoogleLogin() {

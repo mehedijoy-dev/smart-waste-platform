@@ -2,7 +2,8 @@
 
 import { ArrowRight, LogOut, Menu, Recycle, Search, User } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { authClient } from "@/lib/auth-client";
 
 const LINKS = [
@@ -26,8 +27,14 @@ const PROFILE = {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+
+  useEffect(() => {
+    const active = document.activeElement as HTMLElement | null;
+    if (active?.closest(".dropdown")) {
+      active.blur();
+    }
+  }, [pathname]);
 
   const rawRole = session?.user.role;
   const role: keyof typeof DASHBOARD =
@@ -46,7 +53,9 @@ export default function Navbar() {
 
   function logout() {
     authClient.signOut({
-      fetchOptions: { onSuccess: () => router.push("/login") },
+      fetchOptions: {
+        onSuccess: () => window.location.assign("/login"),
+      },
     });
   }
 
@@ -204,6 +213,7 @@ export default function Navbar() {
                   </li>
                   <li>
                     <button
+                      type="button"
                       onClick={logout}
                       className="rounded-xl text-error hover:bg-error/15"
                     >
