@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
+import { queueAuthToast } from "@/components/AuthToastListener";
 import { authClient } from "@/lib/auth-client";
 import { registerSchema, type RegisterValues } from "@/lib/validations";
 
@@ -198,8 +199,9 @@ export default function RegisterPage() {
       toast.error(error.message || "Registration failed");
       return;
     }
-    toast.success("Account created successfully");
-    router.push("/auth-redirect");
+    queueAuthToast("success", "Account created successfully");
+    router.refresh();
+    window.location.assign("/auth-redirect");
   }
 
   async function handleGoogleRegister() {

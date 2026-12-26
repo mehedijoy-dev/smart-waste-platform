@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
+import { queueAuthToast } from "@/components/AuthToastListener";
 import { authClient } from "@/lib/auth-client";
 import { loginSchema, type LoginValues } from "@/lib/validations";
 
@@ -192,7 +193,7 @@ export default function LoginPage() {
       toast.error(error.message || "Invalid email or password");
       return;
     }
-    toast.success("Logged in successfully");
+    queueAuthToast("success", "Logged in successfully");
     router.refresh();
     window.location.assign("/auth-redirect");
   }

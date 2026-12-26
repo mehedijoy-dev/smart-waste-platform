@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { Toaster } from "react-hot-toast";
+import AuthToastListener from "@/components/AuthToastListener";
 import "./globals.css";
 
 const inter = Inter({
@@ -38,9 +39,11 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} scroll-smooth`}
     >
       <body className="min-h-dvh overflow-x-clip bg-base-100 font-sans text-base-content antialiased selection:bg-primary/30 selection:text-base-content">
+        <AuthToastListener />
         {children}
         <Toaster
           position="top-right"
+          containerStyle={{ zIndex: 99999 }}
           toastOptions={{
             duration: 3500,
             className:
