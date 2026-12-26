@@ -58,15 +58,15 @@ export default function AboutPage() {
             We help households and businesses dispose of waste the right way.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <RequestPickupButton className="btn btn-lg rounded-full border-0 bg-[#A3E635] px-7 font-bold text-[#111C14] hover:bg-[#BEF264]">
+            <RequestPickupButton className="btn btn-lg rounded-full border-0 bg-[#A3E635] px-7 font-bold text-[#111C14] hover:bg-[#BEF264] active:bg-[#BEF264]">
               Request Pickup
             </RequestPickupButton>
             <Link
               href="/services"
-              className="group btn btn-lg btn-outline rounded-full border-white/25 text-white hover:border-[#A3E635] hover:bg-white/10"
+              className="group btn btn-lg btn-outline rounded-full border-white/25 text-white hover:border-[#A3E635] hover:bg-white/10 active:border-[#A3E635] active:bg-white/10"
             >
               See our services
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0.5 group-active:-translate-y-0.5" />
             </Link>
           </div>
         </div>
@@ -77,10 +77,10 @@ export default function AboutPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid gap-6 md:grid-cols-2">
             <Reveal>
-              <div className="group flex h-full flex-col justify-between rounded-3xl border border-[#DCE4D7] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#111C14]/30 sm:p-7">
+              <div className="group flex h-full flex-col justify-between rounded-3xl border border-[#DCE4D7] bg-white p-6 transition duration-300 hover:-translate-y-0.5 hover:border-[#111C14]/30 active:-translate-y-0.5 active:border-[#111C14]/30 sm:p-7">
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="inline-flex rounded-2xl bg-[#111C14] p-3 text-[#A3E635] transition group-hover:bg-[#A3E635] group-hover:text-[#111C14]">
+                    <div className="inline-flex rounded-2xl bg-[#111C14] p-3 text-[#A3E635] transition duration-300 group-hover:bg-[#A3E635] group-hover:text-[#111C14] group-active:bg-[#A3E635] group-active:text-[#111C14]">
                       <ShieldCheck size={24} />
                     </div>
                     <span className="font-mono text-xs font-bold text-[#111C14]/35">
@@ -109,10 +109,10 @@ export default function AboutPage() {
             </Reveal>
 
             <Reveal delay={0.05}>
-              <div className="group flex h-full flex-col justify-between rounded-3xl border border-[#DCE4D7] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#111C14]/30 sm:p-7">
+              <div className="group flex h-full flex-col justify-between rounded-3xl border border-[#DCE4D7] bg-white p-6 transition duration-300 hover:-translate-y-0.5 hover:border-[#111C14]/30 active:-translate-y-0.5 active:border-[#111C14]/30 sm:p-7">
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="inline-flex rounded-2xl bg-[#111C14] p-3 text-[#A3E635] transition group-hover:bg-[#A3E635] group-hover:text-[#111C14]">
+                    <div className="inline-flex rounded-2xl bg-[#111C14] p-3 text-[#A3E635] transition duration-300 group-hover:bg-[#A3E635] group-hover:text-[#111C14] group-active:bg-[#A3E635] group-active:text-[#111C14]">
                       <Recycle size={24} />
                     </div>
                     <span className="font-mono text-xs font-bold text-[#111C14]/35">
@@ -129,7 +129,7 @@ export default function AboutPage() {
                     Everything is visible to you at every step.
                   </p>
                 </div>
-                <div className="mt-6 grid grid-cols-2 gap-2 border-t border-[#EEF3EA] pt-4 sm:grid-cols-4">
+                <div className="mt-6 grid grid-cols-2 gap-2 border-t border-[#EEF3EA] pt-4 lg:grid-cols-4">
                   {WORKFLOW.map((item) => (
                     <div
                       key={item.step}
@@ -164,9 +164,9 @@ export default function AboutPage() {
               const Icon = value.icon;
               return (
                 <Reveal key={value.title} delay={i * 0.05}>
-                  <div className="group flex h-full flex-col rounded-3xl border border-[#DCE4D7] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#111C14]/30 sm:p-7">
+                  <div className="group flex h-full flex-col rounded-3xl border border-[#DCE4D7] bg-white p-6 transition duration-300 hover:-translate-y-0.5 hover:border-[#111C14]/30 active:-translate-y-0.5 active:border-[#111C14]/30 sm:p-7">
                     <div className="flex items-center justify-between">
-                      <div className="inline-flex rounded-2xl bg-[#111C14] p-3 text-[#A3E635] transition group-hover:bg-[#A3E635] group-hover:text-[#111C14]">
+                      <div className="inline-flex rounded-2xl bg-[#111C14] p-3 text-[#A3E635] transition duration-300 group-hover:bg-[#A3E635] group-hover:text-[#111C14] group-active:bg-[#A3E635] group-active:text-[#111C14]">
                         <Icon size={22} />
                       </div>
                       <span className="font-mono text-xs font-bold text-[#111C14]/35">
@@ -196,15 +196,15 @@ export default function AboutPage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <RequestPickupButton className="btn rounded-full border-0 bg-[#A3E635] px-6 font-bold text-[#111C14] hover:bg-[#BEF264]">
+              <RequestPickupButton className="btn rounded-full border-0 bg-[#A3E635] px-6 font-bold text-[#111C14] hover:bg-[#BEF264] active:bg-[#BEF264]">
                 Request Pickup
               </RequestPickupButton>
               <Link
                 href="/services"
-                className="group btn btn-outline rounded-full border-white/25 text-white hover:border-[#A3E635] hover:bg-white/10"
+                className="group btn btn-outline rounded-full border-white/25 text-white hover:border-[#A3E635] hover:bg-white/10 active:border-[#A3E635] active:bg-white/10"
               >
                 See our services
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0.5 group-active:-translate-y-0.5" />
               </Link>
             </div>
           </div>
