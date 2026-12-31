@@ -4,9 +4,8 @@ A full-stack smart waste management and recycling platform with role-based workf
 
 ## Live Links
 
-- **Live Frontend (Primary):** https://smart-waste-platform-sigma.vercel.app/
-- **Live Frontend (Previously Verified):** https://smart-waste-platform-zg2h.vercel.app
-- **Live Backend / API Health:** `http://localhost:5000/api/health` (update if deployed to a public backend host)
+- **Live Frontend:** https://smart-waste-platform-zg2h.vercel.app/
+- **Live Backend / API Health:** https://smart-waste-platform-sigma.vercel.app/api/health
 - **Repository:** https://github.com/mehedijoy-dev/smart-waste-platform
 
 ## Key Features
