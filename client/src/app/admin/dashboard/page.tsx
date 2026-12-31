@@ -18,6 +18,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -181,15 +182,34 @@ export default function AdminDashboardPage() {
           <h2 className="mb-3 text-base font-bold">
             Monthly requests & revenue
           </h2>
-          <div className="h-64">
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.monthlyStats ?? []}>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
                 <XAxis dataKey="month" fontSize={12} />
-                <YAxis fontSize={12} />
+                <YAxis
+                  yAxisId="left"
+                  orientation="left"
+                  fontSize={12}
+                  allowDecimals={false}
+                />
+                <YAxis yAxisId="right" orientation="right" fontSize={12} />
                 <Tooltip />
-                <Bar dataKey="requests" fill="#111C14" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="revenue" fill="#A3E635" radius={[6, 6, 0, 0]} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Bar
+                  yAxisId="left"
+                  dataKey="requests"
+                  name="Requests"
+                  fill="#111C14"
+                  radius={[6, 6, 0, 0]}
+                />
+                <Bar
+                  yAxisId="right"
+                  dataKey="revenue"
+                  name="Revenue"
+                  fill="#A3E635"
+                  radius={[6, 6, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -197,14 +217,20 @@ export default function AdminDashboardPage() {
 
         <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
           <h2 className="mb-3 text-base font-bold">Waste by category (kg)</h2>
-          <div className="h-64">
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.categoryStats ?? []}>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
                 <XAxis dataKey="name" fontSize={12} />
                 <YAxis fontSize={12} />
                 <Tooltip />
-                <Bar dataKey="weight" fill="#65A30D" radius={[6, 6, 0, 0]} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Bar
+                  dataKey="weight"
+                  name="Total weight (kg)"
+                  fill="#65A30D"
+                  radius={[6, 6, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -212,15 +238,16 @@ export default function AdminDashboardPage() {
 
         <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
           <h2 className="mb-3 text-base font-bold">Recycled vs Non-recycled</h2>
-          <div className="h-64">
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={data?.recyclingComparison ?? []}
                   dataKey="value"
                   nameKey="name"
-                  outerRadius={88}
-                  label
+                  outerRadius={82}
+                  labelLine
+                  label={({ name, value }) => `${name}: ${value}`}
                 >
                   {(data?.recyclingComparison ?? []).map((_, idx) => (
                     <Cell
@@ -230,6 +257,7 @@ export default function AdminDashboardPage() {
                   ))}
                 </Pie>
                 <Tooltip />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -239,14 +267,30 @@ export default function AdminDashboardPage() {
           <h2 className="mb-3 text-base font-bold">
             Request status distribution
           </h2>
-          <div className="h-64">
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data?.statusStats ?? []}>
+              <BarChart
+                data={data?.statusStats ?? []}
+                margin={{ bottom: 36, right: 8 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
-                <XAxis dataKey="status" fontSize={11} />
-                <YAxis fontSize={12} />
+                <XAxis
+                  dataKey="status"
+                  fontSize={10}
+                  interval={0}
+                  angle={-25}
+                  textAnchor="end"
+                  height={56}
+                  tickFormatter={(v: string) => v.replaceAll("_", " ")}
+                />
+                <YAxis fontSize={12} allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#A3E635" radius={[6, 6, 0, 0]} />
+                <Bar
+                  dataKey="count"
+                  name="Requests"
+                  fill="#A3E635"
+                  radius={[6, 6, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -254,14 +298,19 @@ export default function AdminDashboardPage() {
 
         <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
           <h2 className="mb-3 text-base font-bold">Area-wise requests</h2>
-          <div className="h-64">
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.areaStats ?? []}>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
                 <XAxis dataKey="area" fontSize={11} />
-                <YAxis fontSize={12} />
+                <YAxis fontSize={12} allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#111C14" radius={[6, 6, 0, 0]} />
+                <Bar
+                  dataKey="count"
+                  name="Requests"
+                  fill="#111C14"
+                  radius={[6, 6, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -271,7 +320,7 @@ export default function AdminDashboardPage() {
           <h2 className="mb-3 text-base font-bold">
             Recycling center performance (kg)
           </h2>
-          <div className="h-64">
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.centerStats ?? []}>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
@@ -280,6 +329,7 @@ export default function AdminDashboardPage() {
                 <Tooltip />
                 <Bar
                   dataKey="processedWeight"
+                  name="Processed (kg)"
                   fill="#65A30D"
                   radius={[6, 6, 0, 0]}
                 />
