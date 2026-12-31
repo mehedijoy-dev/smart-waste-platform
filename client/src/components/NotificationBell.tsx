@@ -71,7 +71,11 @@ export function NotificationBell() {
 
   const loadNotifications = useCallback(async (showSpinner = false) => {
     const reqId = ++reqIdRef.current;
-    if (showSpinner) setLoading(true);
+    if (showSpinner) {
+      await Promise.resolve();
+      if (reqId !== reqIdRef.current) return;
+      setLoading(true);
+    }
 
     try {
       const raw = await apiFetch<unknown>(NOTIFICATIONS_BASE);
@@ -90,15 +94,28 @@ export function NotificationBell() {
   }, []);
 
   useEffect(() => {
-    loadNotifications(true);
+    let active = true;
+
+    const runPoll = (showSpinner: boolean) => {
+      if (!active) return;
+      void loadNotifications(showSpinner);
+    };
+
+    const initialTimer = setTimeout(() => {
+      runPoll(true);
+    }, 0);
 
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") {
-        loadNotifications(false);
+        runPoll(false);
       }
     }, 30000);
 
-    return () => clearInterval(timer);
+    return () => {
+      active = false;
+      clearTimeout(initialTimer);
+      clearInterval(timer);
+    };
   }, [loadNotifications]);
 
   useEffect(() => {
@@ -177,7 +194,7 @@ export function NotificationBell() {
         onClick={() => {
           const next = !open;
           setOpen(next);
-          if (next) loadNotifications(items.length === 0);
+          if (next) void loadNotifications(items.length === 0);
         }}
         aria-label={`Notifications (${unreadCount} unread)`}
         aria-expanded={open}

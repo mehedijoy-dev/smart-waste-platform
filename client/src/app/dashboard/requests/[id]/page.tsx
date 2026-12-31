@@ -3,7 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import RequestDetailsView from "@/components/RequestDetailsView";
@@ -22,6 +22,7 @@ export default function RequestDetailsPage() {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [paying, setPaying] = useState(false);
+  const handledPaymentRef = useRef(false);
 
   const load = useCallback(async () => {
     try {
@@ -29,6 +30,7 @@ export default function RequestDetailsPage() {
         `/api/requests/${id}`,
       );
       setRequest(res.data);
+      setFailed(false);
     } catch {
       setFailed(true);
     } finally {
@@ -37,37 +39,64 @@ export default function RequestDetailsPage() {
   }, [id]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+
+    apiFetch<{ data: RequestDetails }>(`/api/requests/${id}`)
+      .then((res) => {
+        if (!active) return;
+        setRequest(res.data);
+        setFailed(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setFailed(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
   // result of the payment gateway redirect (server validates, client confirms as backup)
   useEffect(() => {
+    if (handledPaymentRef.current) return;
+
     const params = new URLSearchParams(window.location.search);
     const result = params.get("payment");
     const tranId = params.get("tran_id");
     if (!result) return;
 
+    handledPaymentRef.current = true;
     window.history.replaceState(null, "", window.location.pathname);
 
-    if (result === "success") {
-      if (tranId) {
-        apiFetch("/api/payments/confirm", {
-          method: "POST",
-          body: JSON.stringify({ tranId }),
-        })
-          .catch(() => {})
-          .finally(() => load());
+    const timer = setTimeout(() => {
+      if (result === "success") {
+        if (tranId) {
+          apiFetch("/api/payments/confirm", {
+            method: "POST",
+            body: JSON.stringify({ tranId }),
+          })
+            .catch(() => {})
+            .finally(() => {
+              void load();
+            });
+        } else {
+          void load();
+        }
+        toast.success("Payment completed successfully");
+      } else if (result === "cancelled") {
+        toast("Payment was cancelled. You can try again.");
+        void load();
       } else {
-        load();
+        toast.error("Payment failed. You can try again.");
+        void load();
       }
-      toast.success("Payment completed successfully");
-    } else if (result === "cancelled") {
-      toast("Payment was cancelled. You can try again.");
-      load();
-    } else {
-      toast.error("Payment failed. You can try again.");
-      load();
-    }
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [load]);
 
   async function handleCancel() {
