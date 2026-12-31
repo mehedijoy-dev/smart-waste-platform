@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { apiFetch } from "@/lib/api";
 import type { UserProfile } from "@/lib/types";
 
-export default function OperatorProfilePage() {
+export default function AdminProfilePage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -41,17 +41,35 @@ export default function OperatorProfilePage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const trimmedName = name.trim();
+    const trimmedPhone = phone.trim();
+    const trimmedAddress = address.trim();
+
+    if (!trimmedName) {
+      toast.error("Full name is required");
+      return;
+    }
+
     setSaving(true);
     try {
       const res = await apiFetch<{ success?: boolean; user?: UserProfile }>(
         "/api/me",
         {
           method: "PATCH",
-          body: JSON.stringify({ name, phone, address }),
+          body: JSON.stringify({
+            name: trimmedName,
+            phone: trimmedPhone,
+            address: trimmedAddress,
+          }),
         },
       );
       const updated = res?.user ?? (res as unknown as UserProfile);
-      setProfile(updated);
+      if (updated) {
+        setProfile(updated);
+        setName(updated.name ?? trimmedName);
+        setPhone(updated.phone ?? trimmedPhone);
+        setAddress(updated.address ?? trimmedAddress);
+      }
       toast.success("Profile updated");
     } catch (err) {
       toast.error(
@@ -74,9 +92,9 @@ export default function OperatorProfilePage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Operator Profile</h1>
+        <h1 className="text-2xl font-bold">Admin Profile</h1>
         <p className="text-sm opacity-70">
-          Manage your operator contact details and assigned base address.
+          Manage your administrator account and contact details.
         </p>
       </div>
 
@@ -98,7 +116,7 @@ export default function OperatorProfilePage() {
           <label className="label text-sm font-medium">Role</label>
           <input
             type="text"
-            value={profile?.role ?? "operator"}
+            value={profile?.role ?? "admin"}
             disabled
             className="input input-bordered w-full bg-base-200"
           />
@@ -127,12 +145,12 @@ export default function OperatorProfilePage() {
         </div>
 
         <div>
-          <label className="label text-sm font-medium">Base Address</label>
+          <label className="label text-sm font-medium">Address</label>
           <textarea
             rows={3}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            placeholder="Depot, road, area..."
+            placeholder="Office, road, area..."
             className="textarea textarea-bordered w-full"
           />
         </div>
