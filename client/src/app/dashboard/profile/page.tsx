@@ -41,17 +41,35 @@ export default function DashboardProfilePage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const trimmedName = name.trim();
+    const trimmedPhone = phone.trim();
+    const trimmedAddress = address.trim();
+
+    if (!trimmedName) {
+      toast.error("Full name is required");
+      return;
+    }
+
     setSaving(true);
     try {
       const res = await apiFetch<{ success?: boolean; user?: UserProfile }>(
         "/api/me",
         {
           method: "PATCH",
-          body: JSON.stringify({ name, phone, address }),
+          body: JSON.stringify({
+            name: trimmedName,
+            phone: trimmedPhone,
+            address: trimmedAddress,
+          }),
         },
       );
       const updated = res?.user ?? (res as unknown as UserProfile);
-      setProfile(updated);
+      if (updated) {
+        setProfile(updated);
+        setName(updated.name ?? trimmedName);
+        setPhone(updated.phone ?? trimmedPhone);
+        setAddress(updated.address ?? trimmedAddress);
+      }
       toast.success("Profile updated");
     } catch (err) {
       toast.error(
